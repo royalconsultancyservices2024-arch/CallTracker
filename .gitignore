@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+
+$${index}*
+0
+30
+NOW()
+{
+$$
+*.sql

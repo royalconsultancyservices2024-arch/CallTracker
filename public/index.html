@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Call Tracker</title>
+<style>
+:root{
+  --nav:#1f2937; --nav2:#111827; --accent:#0f766e; --bg:#f3f5f8;
+  --card:#fff; --text:#172033; --muted:#6b7280; --border:#dbe1e8;
+  --danger:#b42318; --success:#067647; --shadow:0 6px 18px rgba(16,24,40,.07);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit} button{cursor:pointer}
+.hidden{display:none!important}
+
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}
+.login-card{width:min(430px,100%);background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.login-head{background:var(--nav2);color:#fff;padding:24px}.login-head h1{margin:0 0 5px;font-size:26px}.login-head p{margin:0;color:#d1d5db}
+.login-body{padding:24px}.tabs{display:flex;margin-bottom:18px;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.tab{flex:1;padding:10px;border:0;background:#fff;color:var(--muted);font-weight:700}
+.tab.active{background:#e7edf3;color:var(--nav2)}
+.field{margin-bottom:14px}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:#fff}
+.field textarea{min-height:90px;resize:vertical}
+.msg{margin-top:14px;padding:10px 12px;border-radius:8px;font-size:14px}.msg.error{background:#fef3f2;color:var(--danger)}.msg.success{background:#ecfdf3;color:var(--success)}
+
+.app-shell{min-height:100vh;display:flex}
+.sidebar{width:245px;background:var(--nav);color:#fff;position:fixed;left:0;top:0;bottom:0;z-index:30;display:flex;flex-direction:column}
+.side-brand{padding:20px 18px;border-bottom:1px solid rgba(255,255,255,.09)}
+.side-brand .title{font-size:19px;font-weight:800}.side-brand .sub{font-size:11px;color:#cbd5e1;margin-top:4px}
+.menu{padding:14px 10px;overflow:auto}.menu-title{font-size:10px;color:#94a3b8;padding:8px 10px;text-transform:uppercase;letter-spacing:.08em;font-weight:800}
+.menu-btn{display:flex;align-items:center;gap:11px;width:100%;border:0;background:transparent;color:#d1d5db;padding:11px 12px;border-radius:8px;margin:2px 0;text-align:left;font-weight:600}
+.menu-btn:hover{background:#374151;color:#fff}.menu-btn.active{background:#0f766e;color:#fff}
+.menu-icon{width:22px;text-align:center;font-size:16px}.side-footer{margin-top:auto;padding:14px;border-top:1px solid rgba(255,255,255,.08)}
+.logout-side{width:100%;border:1px solid #4b5563;background:transparent;color:#fff;border-radius:8px;padding:10px;font-weight:700}
+.main{margin-left:245px;width:calc(100% - 245px);min-height:100vh}
+.topbar{height:70px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:20}
+.page-title{font-size:20px;font-weight:800}.top-user{display:flex;align-items:center;gap:10px}.user-badge{padding:7px 10px;border-radius:999px;background:#eef2f6;font-size:12px;font-weight:700}
+.mobile-menu{display:none;border:1px solid var(--border);background:#fff;border-radius:8px;padding:8px 10px}
+.content{padding:22px}
+.page{display:none}.page.active{display:block}
+.dashboard-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:17px;box-shadow:var(--shadow)}
+.kpi .label{font-size:12px;color:var(--muted);font-weight:700}.kpi .value{font-size:29px;font-weight:800;margin-top:5px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:18px;box-shadow:var(--shadow);margin-bottom:18px}
+.card h2{margin:0 0 14px;font-size:18px}.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}.toolbar .field{margin:0;min-width:160px}
+table{width:100%;border-collapse:collapse}th,td{padding:10px 9px;border-bottom:1px solid var(--border);text-align:left;font-size:13px;vertical-align:top}
+th{background:#f8fafc;font-weight:800}.table-wrap{overflow:auto}
+.btn{border:0;border-radius:8px;padding:10px 14px;font-weight:700}.btn-primary{background:#334e68;color:#fff}
+.btn-accent{background:var(--accent);color:#fff}.btn-danger{background:#b42318;color:#fff}.btn-light{background:#fff;color:var(--text);border:1px solid var(--border)}
+.status{font-size:11px;font-weight:800;padding:5px 8px;border-radius:999px;display:inline-block}.online{background:#ecfdf3;color:var(--success)}.offline{background:#f2f4f7;color:#667085}
+.notice{padding:12px;border-radius:8px;background:#f8fafc;border:1px dashed var(--border);font-size:14px;color:var(--muted);margin-bottom:14px}
+.row-actions{display:flex;gap:8px;flex-wrap:wrap}.map-list{display:grid;gap:10px}
+.location-row{border:1px solid var(--border);border-radius:9px;padding:12px;background:#fff;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.location-left strong{display:block}.location-left span{font-size:12px;color:var(--muted)}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.footer-note{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+@media(max-width:1000px){.sidebar{width:210px}.main{margin-left:210px;width:calc(100% - 210px)}.dashboard-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){
+  .sidebar{transform:translateX(-100%);transition:.2s;width:245px}.sidebar.open{transform:translateX(0)}
+  .main{margin-left:0;width:100%}.mobile-menu{display:block}.topbar{padding:0 14px}.content{padding:14px}
+  .grid-2,.grid-3{grid-template-columns:1fr}.dashboard-grid{grid-template-columns:1fr 1fr}
+}
+
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.58);z-index:100;display:flex;align-items:center;justify-content:center;padding:18px}.modal-card{width:min(560px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.24);padding:22px}.modal-card h2{margin:0 0 16px}.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}@media(max-width:560px){.modal-grid{grid-template-columns:1fr}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+
+<div id="loginView" class="login-wrap">
+  <div class="login-card">
+    <div class="login-head"><h1>Call Tracker</h1><p>PACCS Field Call Management System</p></div>
+    <div class="login-body">
+      <div class="tabs">
+        <button id="adminTab" class="tab active" onclick="setLoginType('admin')">Admin Login</button>
+        <button id="employeeTab" class="tab" onclick="setLoginType('employee')">Employee Login</button>
+      </div>
+      <form id="loginForm">
+        <div class="field"><label id="loginIdLabel">Username</label><input id="loginId" autocomplete="username" required></div>
+        <div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
+        <button class="btn btn-primary" style="width:100%">Login</button>
+      </form>
+      <div id="loginMsg" class="msg hidden"></div>
+    </div>
+  </div>
+</div>
+
+<div id="appView" class="hidden">
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar">
+      <div class="side-brand"><div class="title">Call Tracker</div><div class="sub">PACCS Field Call Management</div></div>
+      <div id="adminMenu" class="menu">
+        <div class="menu-title">Main Menu</div>
+        <button class="menu-btn active" data-page="dashboardPage" onclick="showPage('dashboardPage','Dashboard')"><span class="menu-icon">⌂</span>Dashboard</button>
+        <button class="menu-btn" data-page="paccsPage" onclick="showPage('paccsPage','PACCS Master')"><span class="menu-icon">▣</span>PACCS</button>
+        <button class="menu-btn" data-page="employeesPage" onclick="showPage('employeesPage','Employees')"><span class="menu-icon">👤</span>Employees</button>
+        <button class="menu-btn" data-page="assignmentsPage" onclick="showPage('assignmentsPage','Permanent Assignments')"><span class="menu-icon">⇄</span>Assignments</button>
+        <button class="menu-btn" data-page="locationsPage" onclick="showPage('locationsPage','Live Employee Location')"><span class="menu-icon">⌖</span>Live Location</button>
+        <button class="menu-btn" data-page="reportsPage" onclick="showPage('reportsPage','Call Reports')"><span class="menu-icon">▤</span>Call Reports</button>
+        <button class="menu-btn" data-page="chequePage" onclick="showPage('chequePage','Cheque Pending');loadAdminCheques()"><span class="menu-icon">✓</span>Cheque Pending</button>
+        <button class="menu-btn" data-page="salaryPage" onclick="showPage('salaryPage','Salary')"><span class="menu-icon">₹</span>Salary</button>
+      </div>
+      <div id="employeeMenu" class="menu hidden">
+        <div class="menu-title">Employee Menu</div>
+        <button class="menu-btn active" data-page="empHomePage" onclick="showPage('empHomePage','My Dashboard')"><span class="menu-icon">⌂</span>Dashboard</button>
+        <button class="menu-btn" data-page="empCallPage" onclick="showPage('empCallPage','New PACCS Call')"><span class="menu-icon">☎</span>New Call</button>
+        <button class="menu-btn" data-page="empPaccsPage" onclick="showPage('empPaccsPage','My PACCS')"><span class="menu-icon">▣</span>My PACCS</button>
+        <button class="menu-btn" data-page="empTodayPage" onclick="showPage('empTodayPage','Today Calls')"><span class="menu-icon">▤</span>Today Calls</button>
+        <button class="menu-btn" data-page="empReportsPage" onclick="showPage('empReportsPage','My Reports');loadEmployeeReports()"><span class="menu-icon">▤</span>My Reports</button>
+        <button class="menu-btn" data-page="empProfilePage" onclick="showPage('empProfilePage','My Profile');loadEmployeeProfile()"><span class="menu-icon">◉</span>My Profile</button>
+      </div>
+      <div class="side-footer"><button class="logout-side" onclick="logout()">Logout</button></div>
+    </aside>
+
+    <section class="main">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:10px"><button class="mobile-menu" onclick="toggleSidebar()">☰</button><div id="pageTitle" class="page-title">Dashboard</div></div>
+        <div class="top-user"><span id="userBadge" class="user-badge"></span></div>
+      </div>
+
+      <main class="content">
+        <div id="adminView">
+          <section id="dashboardPage" class="page active">
+            <div class="dashboard-grid">
+              <div class="kpi"><div class="label">Total PACCS</div><div id="kpiPaccs" class="value">0</div></div>
+              <div class="kpi"><div class="label">Employees</div><div id="kpiEmployees" class="value">0</div></div>
+              <div class="kpi"><div class="label">Today's Calls</div><div id="kpiCalls" class="value">0</div></div>
+              <div class="kpi"><div class="label">Online Now</div><div id="kpiOnline" class="value">0</div></div>
+              <div class="kpi"><div class="label">Pending Cheques</div><div id="kpiCheques" class="value">0</div></div>
+            </div>
+            <div class="card"><h2>System Overview</h2><div class="notice">Use the menu on the left to manage PACCS, employees, permanent assignments, live location, call reports and salary.</div></div>
+          </section>
+
+          <section id="paccsPage" class="page">
+            <div class="card"><div class="section-head"><h2>PACCS Master</h2><span class="status online" id="paccsCountLabel">147 Records</span></div>
+              <div class="table-wrap"><table><thead><tr><th>Code</th><th>Name</th><th>Status</th><th>Action</th></tr></thead><tbody id="paccsTable"></tbody></table></div>
+            </div>
+          </section>
+
+          <section id="employeesPage" class="page">
+            <div class="card"><h2>Employees</h2><div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Mobile</th><th>Designation</th><th>Salary</th><th>Status</th><th>Action</th></tr></thead><tbody id="employeeTable"></tbody></table></div></div>
+          </section>
+
+          <section id="assignmentsPage" class="page">
+            <div class="card"><h2>Permanent PACCS Assignment</h2>
+              <div class="notice">Minimum <strong>5</strong> PACCS per employee • Maximum <strong>25</strong> PACCS • Admin can Add / Remove.</div>
+              <div class="grid-3">
+                <div class="field"><label>Employee</label><select id="assignEmployee"></select></div>
+                <div class="field"><label>PACCS</label><select id="assignPaccs"></select></div>
+                <div><button class="btn btn-accent" onclick="addAssignment()">Add Assignment</button></div>
+              </div>
+              <div class="table-wrap"><table><thead><tr><th>Employee</th><th>PACCS</th><th>Assigned</th><th>Action</th></tr></thead><tbody id="assignmentTable"></tbody></table></div>
+            </div>
+          </section>
+
+          <section id="locationsPage" class="page">
+            <div class="card"><div class="section-head"><h2>Live Employee Status</h2><button class="btn btn-light" onclick="loadAdmin()">Refresh</button></div><div id="liveList" class="map-list"></div></div>
+          </section>
+
+          <section id="reportsPage" class="page">
+            <div class="card"><div class="section-head"><h2>Call Reports</h2><div class="row-actions"><button class="btn btn-light" onclick="exportAdminReportExcel()">Excel</button><button class="btn btn-light" onclick="exportAdminReportPDF()">PDF</button></div></div>
+              <div class="toolbar">
+                <div class="field"><label>From Date</label><input id="fromDate" type="date"></div>
+                <div class="field"><label>To Date</label><input id="toDate" type="date"></div>
+                <div class="field"><label>Employee</label><select id="reportEmployee"><option value="">All</option></select></div>
+                <div class="field"><label>PACCS</label><select id="reportPaccs"><option value="">All</option></select></div>
+                <button class="btn btn-primary" onclick="loadCallReports()">Load Report</button>
+              </div>
+              <div class="table-wrap"><table><thead><tr><th>Call ID</th><th>Date/Time</th><th>Employee</th><th>PACCS</th><th>Reason</th><th>Status</th><th>Complaint</th></tr></thead><tbody id="reportTable"></tbody></table></div>
+            </div>
+          </section>
+
+          <section id="salaryPage" class="page">
+            <div class="card"><h2>Salary Records</h2>
+              <div class="grid-3">
+                <div class="field"><label>Employee</label><select id="salaryEmployee"></select></div>
+                <div class="field"><label>Salary Month</label><input id="salaryMonth" type="month"></div>
+                <div class="field"><label>Working Days</label><input id="workingDays" type="number" value="26" min="1"></div>
+                <div class="field"><label>Full Days</label><input id="fullDays" type="number" value="0" min="0"></div>
+                <div class="field"><label>Half Days</label><input id="halfDays" type="number" value="0" min="0"></div>
+                <div class="field"><label>Absent Days</label><input id="absentDays" type="number" value="0" min="0"></div>
+                <div class="field"><label>Basic Salary</label><input id="basicSalary" type="number" step="0.01" value="0"></div>
+                <div class="field"><label>Allowance</label><input id="allowance" type="number" step="0.01" value="0"></div>
+                <div class="field"><label>Deduction</label><input id="deduction" type="number" step="0.01" value="0"></div>
+                <div class="field"><label>Payment Date</label><input id="paymentDate" type="date"></div>
+                <div><button class="btn btn-accent" onclick="saveSalary()">Save Salary</button></div>
+              </div>
+              <div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Month</th><th>Employee</th><th>Working</th><th>Full</th><th>Half</th><th>Absent</th><th>Payable</th><th>Net Salary</th><th>Payment</th></tr></thead><tbody id="salaryTable"></tbody></table></div>
+            </div>
+          </section>
+
+          <section id="chequePage" class="page">
+            <div class="card">
+              <div class="section-head"><h2>Cheque Pending</h2><span id="adminChequeCount" class="status online">0 Pending</span></div>
+              <div class="notice">Add cheque details against a PACCS. Employees can see the pending details only when that PACCS is assigned to them.</div>
+              <div class="grid-3">
+                <div class="field"><label>PACCS</label><select id="chequePaccs"></select></div>
+                <div class="field"><label>Customer Name</label><input id="chequeCustomerName"></div>
+                <div class="field"><label>Mobile</label><input id="chequeCustomerMobile"></div>
+                <div class="field"><label>Cheque Number</label><input id="chequeNumber"></div>
+                <div class="field"><label>Cheque Date</label><input id="chequeDate" type="date"></div>
+                <div class="field"><label>Amount</label><input id="chequeAmount" type="number" min="0" step="0.01" value="0"></div>
+                <div class="field"><label>Remarks</label><textarea id="chequeRemarks"></textarea></div>
+                <div><button class="btn btn-accent" onclick="saveChequePending()">Save Cheque Pending</button></div>
+              </div>
+              <div class="toolbar"><div class="field"><label>Status</label><select id="adminChequeStatus"><option value="Pending">Pending</option><option value="">All</option><option value="Collected">Collected</option><option value="Cancelled">Cancelled</option></select></div><button class="btn btn-primary" onclick="loadAdminCheques()">Load</button></div>
+              <div class="table-wrap"><table><thead><tr><th>PACCS</th><th>Customer</th><th>Cheque No.</th><th>Date</th><th>Amount</th><th>Status</th><th>Remarks</th><th>Action</th></tr></thead><tbody id="adminChequeTable"></tbody></table></div>
+            </div>
+          </section>
+        </div>
+
+        <div id="employeeView" class="hidden">
+          <section id="empHomePage" class="page active">
+            <div class="dashboard-grid">
+              <div class="kpi"><div class="label">Assigned PACCS</div><div id="empAssignedCount" class="value">0</div></div>
+              <div class="kpi"><div class="label">Today's Calls</div><div id="empTodayCount" class="value">0</div></div>
+              <div class="kpi"><div class="label">Today's Limit</div><div class="value">2</div></div>
+              <div class="kpi"><div class="label">Day Status</div><div id="empDayStatus" class="value" style="font-size:21px">—</div></div>
+              <div class="kpi"><div class="label">Pending Cheques</div><div id="empPendingChequeCount" class="value">0</div></div>
+            </div>
+            <div class="card"><h2>Welcome</h2><div class="notice">You are Online while logged in. Location is shared only during the active login session and with your permission.</div></div>
+          </section>
+
+          <section id="empCallPage" class="page">
+            <div class="card"><h2>New PACCS Call</h2>
+              <div class="notice">Maximum 2 PACCS calls per day. At or after <strong>10:30 AM</strong>, the call is treated as Half Day.</div>
+              <div class="grid-2">
+                <div class="field"><label>PACCS</label><select id="empPaccs"></select></div>
+                <div class="field"><label>Call Status</label><select id="empCallStatus"><option>Completed</option><option>Pending</option></select></div>
+                <div class="field"><label>Reason / Complaint</label><select id="empReason"><option>Customer complaint</option><option>Loan related</option><option>Collection related</option><option>Document issue</option><option>Account issue</option><option>Software/System issue</option><option>PACCS request</option><option>Other</option></select></div>
+                <div class="field"><label>Remarks</label><textarea id="empRemarks" placeholder="Enter remarks"></textarea></div>
+              </div>
+              <div class="row-actions"><button id="saveCallButton" class="btn btn-accent" onclick="saveEmployeeCall()">Save Call</button><button class="btn btn-light" onclick="requestLocation()">Update Location</button></div>
+              <div id="empMsg" class="msg hidden"></div>
+            </div>
+          </section>
+
+          <section id="empPaccsPage" class="page">
+            <div class="card"><div class="section-head"><h2>My Assigned PACCS</h2><button class="btn btn-light" onclick="loadEmployeeCheques()">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>PACCS Code</th><th>PACCS Name</th><th>Pending Cheques</th></tr></thead><tbody id="empAssignmentsTable"></tbody></table></div></div>
+            <div class="card"><h2>Cheque Pending in My PACCS</h2><div class="toolbar"><div class="field"><label>PACCS</label><select id="empChequePaccs"><option value="">All My PACCS</option></select></div><div class="field"><label>Status</label><select id="empChequeStatus"><option value="Pending">Pending</option><option value="">All</option><option value="Collected">Collected</option><option value="Cancelled">Cancelled</option></select></div><button class="btn btn-primary" onclick="loadEmployeeCheques()">Load</button></div><div class="table-wrap"><table><thead><tr><th>PACCS</th><th>Customer</th><th>Mobile</th><th>Cheque No.</th><th>Cheque Date</th><th>Amount</th><th>Status</th><th>Remarks</th></tr></thead><tbody id="empChequeTable"></tbody></table></div></div>
+          </section>
+
+          <section id="empTodayPage" class="page">
+            <div class="card"><h2>Today's Calls</h2><div class="table-wrap"><table><thead><tr><th>Call ID</th><th>Time</th><th>PACCS</th><th>Reason</th><th>Status</th><th>Location</th></tr></thead><tbody id="empCallsTable"></tbody></table></div></div>
+          </section>
+
+          <section id="empReportsPage" class="page">
+            <div class="card"><div class="section-head"><h2>My Reports</h2><div class="row-actions"><button class="btn btn-light" onclick="exportEmployeeReportExcel()">Excel</button><button class="btn btn-light" onclick="exportEmployeeReportPDF()">PDF</button></div></div>
+              <div class="toolbar"><div class="field"><label>From Date</label><input id="empFromDate" type="date"></div><div class="field"><label>To Date</label><input id="empToDate" type="date"></div><div class="field"><label>PACCS</label><select id="empReportPaccs"><option value="">All</option></select></div><button class="btn btn-primary" onclick="loadEmployeeReports()">Load Report</button></div>
+              <div class="notice">This report shows only your own call entries.</div><div class="table-wrap"><table><thead><tr><th>Call ID</th><th>Date/Time</th><th>PACCS</th><th>Reason</th><th>Status</th><th>Complaint</th></tr></thead><tbody id="empReportTable"></tbody></table></div>
+            </div>
+          </section>
+          <section id="empProfilePage" class="page">
+            <div class="card"><h2>My Profile</h2><div class="grid-2">
+              <div class="field"><label>Employee ID</label><input id="profileEmployeeCode" readonly></div>
+              <div class="field"><label>Employee Name</label><input id="profileEmployeeName" readonly></div>
+              <div class="field"><label>Mobile</label><input id="profileMobile" readonly></div>
+              <div class="field"><label>Designation</label><input id="profileDesignation" readonly></div>
+              <div class="field"><label>Account Status</label><input id="profileActive" readonly></div>
+            </div></div>
+          </section>
+        </div>
+
+        <div class="footer-note">Call Tracker • Node.js + Express • PostgreSQL</div>
+      </main>
+    </section>
+  </div>
+</div>
+
+<script>
+function showPage(id,title){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  const el=document.getElementById(id); if(el) el.classList.add("active");
+  document.querySelectorAll(".menu-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+  const t=document.getElementById("pageTitle"); if(t)t.textContent=title;
+  document.getElementById("sidebar")?.classList.remove("open");
+}
+function toggleSidebar(){document.getElementById("sidebar")?.classList.toggle("open");}
+</script>
+
+<div id="editModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editModalTitle" onclick="if(event.target===this)closeEditModal()">
+  <div class="modal-card">
+    <h2 id="editModalTitle">Edit Record</h2>
+    <form id="editModalForm" onsubmit="saveEditRecord(event)">
+      <div id="editModalBody" class="modal-grid"></div>
+      <div class="modal-actions"><button type="button" class="btn btn-light" onclick="closeEditModal()">Cancel</button><button type="submit" class="btn btn-accent">Save Changes</button></div>
+    </form>
+  </div>
+</div>
+
+<script>
+
+const API = "";
+let loginType = "admin";
+let token = localStorage.getItem("calltracker_token") || "";
+let role = localStorage.getItem("calltracker_role") || "";
+let currentUser = JSON.parse(localStorage.getItem("calltracker_user") || "null");
+let state = { employees: [], paccs: [], assignments: [], salary: [], adminReports: [], adminCheques: [] };
+let employeeAssignments = [];
+let employeeCalls = [];
+let employeeCheques = [];
+let employeeReports = [];
+
+function esc(v){
+  return String(v ?? "").replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[s]));
+}
+function showMsg(id, text, ok=false){
+  const el=document.getElementById(id); el.textContent=text; el.className="msg "+(ok?"success":"error");
+}
+function hideMsg(id){document.getElementById(id).className="msg hidden";}
+function setLoginType(type){
+  loginType=type;
+  document.getElementById("adminTab").classList.toggle("active",type==="admin");
+  document.getElementById("employeeTab").classList.toggle("active",type==="employee");
+  document.getElementById("loginIdLabel").textContent=type==="admin"?"Username":"Employee ID";
+  document.getElementById("loginId").value="";
+  document.getElementById("loginPassword").value="";
+  hideMsg("loginMsg");
+}
+async function api(path, options={}){
+  const headers = {"Content-Type":"application/json", ...(options.headers||{})};
+  if(token) headers.Authorization="Bearer "+token;
+  const res=await fetch(API+path,{...options,headers});
+  let data=null;
+  try{data=await res.json()}catch(e){data={success:false,message:"Invalid server response"}}
+  if(res.status===401){
+    logout(false);
+  }
+  if(!res.ok) throw new Error(data.message || "Request failed");
+  return data;
+}
+
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault(); hideMsg("loginMsg");
+  const id=document.getElementById("loginId").value.trim();
+  const password=document.getElementById("loginPassword").value;
+  try{
+    const data = loginType==="admin"
+      ? await api("/api/admin/login",{method:"POST",body:JSON.stringify({username:id,password})})
+      : await api("/api/employee/login",{method:"POST",body:JSON.stringify({employee_code:id,password})});
+    token=data.token; role=loginType;
+    currentUser=loginType==="admin"?data.admin:data.employee;
+    localStorage.setItem("calltracker_token",token);
+    localStorage.setItem("calltracker_role",role);
+    localStorage.setItem("calltracker_user",JSON.stringify(currentUser));
+    openApp();
+  }catch(err){showMsg("loginMsg",err.message,false)}
+});
+
+function openApp(){
+  document.getElementById("loginView").classList.add("hidden");
+  document.getElementById("appView").classList.remove("hidden");
+  document.getElementById("userBadge").textContent = role==="admin"
+    ? "Admin: "+(currentUser?.username||"admin")
+    : (currentUser?.employee_code||"Employee");
+  document.getElementById("adminView").classList.toggle("hidden",role!=="admin");
+  document.getElementById("employeeView").classList.toggle("hidden",role!=="employee");
+  document.getElementById("adminMenu").classList.toggle("hidden",role!=="admin");
+  document.getElementById("employeeMenu").classList.toggle("hidden",role!=="employee");
+  showPage(role==="admin"?"dashboardPage":"empHomePage",role==="admin"?"Dashboard":"My Dashboard");
+  if(role==="admin") loadAdmin();
+  else loadEmployee();
+}
+async function logout(callApi=true){
+  if(callApi && token){
+    try{ if(role==="admin") await api("/api/admin/logout",{method:"POST"}); else await api("/api/employee/logout",{method:"POST"}); }catch(e){}
+  }
+  token="";role="";currentUser=null;
+  localStorage.removeItem("calltracker_token");localStorage.removeItem("calltracker_role");localStorage.removeItem("calltracker_user");
+  document.getElementById("appView").classList.add("hidden");
+  document.getElementById("loginView").classList.remove("hidden");
+}
+async function loadAdmin(){
+  try{
+    const [dash,emps,paccs,assign,salary,live]=await Promise.all([
+      api("/api/admin/dashboard"),api("/api/admin/employees"),api("/api/admin/paccs"),
+      api("/api/admin/assignments"),api("/api/admin/salary"),api("/api/admin/live-employees")
+    ]);
+    state.employees=emps.data||[];state.paccs=paccs.data||[];state.assignments=assign.data||[];state.salary=salary.data||[];
+    document.getElementById("kpiPaccs").textContent=dash.dashboard?.total_paccs||0;
+    document.getElementById("kpiEmployees").textContent=dash.dashboard?.total_employees||0;
+    document.getElementById("kpiCalls").textContent=dash.dashboard?.today_calls||0;
+    document.getElementById("kpiOnline").textContent=dash.dashboard?.online_employees||0;
+    document.getElementById("kpiCheques").textContent=dash.dashboard?.pending_cheques||0;
+    renderEmployees();renderPaccs();fillAssignmentSelects();renderAssignments();renderLive(live.data||[]);fillSalarySelect();renderSalary();
+    loadCallReports();
+    fillChequePaccs();
+    loadAdminCheques(false);
+  }catch(e){alert(e.message)}
+}
+function renderEmployees(){
+  document.getElementById("employeeTable").innerHTML=state.employees.map(e=>`<tr>
+    <td>${esc(e.employee_code)}</td><td>${esc(e.employee_name)}</td><td>${esc(e.mobile||"")}</td>
+    <td>${esc(e.designation||"")}</td><td>${Number(e.basic_salary||0).toFixed(2)}</td>
+    <td><span class="status ${e.active?"online":"offline"}">${e.active?"Active":"Inactive"}</span></td>
+    <td><button class="btn btn-light" onclick="openEditModal('employee',${e.id})">Edit</button></td></tr>`).join("");
+}
+function renderPaccs(){
+  document.getElementById("paccsTable").innerHTML=state.paccs.map(p=>`<tr>
+    <td>${esc(p.paccs_code)}</td><td>${esc(p.paccs_name)}</td>
+    <td><span class="status ${p.active?"online":"offline"}">${p.active?"Active":"Inactive"}</span></td>
+    <td><button class="btn btn-light" onclick="openEditModal('paccs',${p.id})">Edit</button></td></tr>`).join("");
+}
+function fillAssignmentSelects(){
+  const a=document.getElementById("assignEmployee"),p=document.getElementById("assignPaccs");
+  a.innerHTML=state.employees.filter(e=>e.active).map(e=>`<option value="${e.id}">${esc(e.employee_code)} - ${esc(e.employee_name)}</option>`).join("");
+  p.innerHTML=state.paccs.filter(x=>x.active).map(x=>`<option value="${x.id}">${esc(x.paccs_code)} - ${esc(x.paccs_name)}</option>`).join("");
+}
+async function addAssignment(){
+  try{
+    const employee_id=document.getElementById("assignEmployee").value,paccs_id=document.getElementById("assignPaccs").value;
+    const data=await api("/api/admin/assignments",{method:"POST",body:JSON.stringify({employee_id:Number(employee_id),paccs_id:Number(paccs_id)})});
+    alert(data.message);loadAdmin();
+  }catch(e){alert(e.message)}
+}
+function renderAssignments(){
+  document.getElementById("assignmentTable").innerHTML=state.assignments.map(a=>`<tr>
+    <td>${esc(a.employee_code)} - ${esc(a.employee_name)}</td>
+    <td>${esc(a.paccs_code)} - ${esc(a.paccs_name)}</td><td>${new Date(a.created_at).toLocaleString()}</td>
+    <td><div class="row-actions"><button class="btn btn-light" onclick="openEditModal('assignment',${a.id})">Edit</button><button class="btn btn-danger" onclick="removeAssignment(${a.id})">Remove</button></div></td></tr>`).join("");
+}
+async function removeAssignment(id){
+  if(!confirm("Remove this PACCS assignment? Minimum 5 PACCS must remain."))return;
+  try{const data=await api("/api/admin/assignments/"+id,{method:"DELETE"});alert(data.message);loadAdmin();}catch(e){alert(e.message)}
+}
+function renderLive(rows){
+  document.getElementById("liveList").innerHTML=rows.map(x=>{
+    const online=!!x.online;
+    const coords=(x.last_latitude!=null&&x.last_longitude!=null)?`${Number(x.last_latitude).toFixed(6)}, ${Number(x.last_longitude).toFixed(6)}`:"No location";
+    const link=(x.last_latitude!=null&&x.last_longitude!=null)?`<a target="_blank" href="https://www.google.com/maps?q=${x.last_latitude},${x.last_longitude}">Open Map</a>`:"";
+    return `<div class="location-row"><div class="location-left"><strong>${esc(x.employee_code)} - ${esc(x.employee_name)}</strong><span>${online?"Online":"Offline"} • ${coords} • ${x.last_location_at?new Date(x.last_location_at).toLocaleString():""}</span></div><div class="row-actions"><span class="status ${online?"online":"offline"}">${online?"ONLINE":"OFFLINE"}</span>${link}</div></div>`;
+  }).join("") || `<div class="notice">No employee records found.</div>`;
+}
+async function loadCallReports(){
+  try{
+    const q=new URLSearchParams();
+    const f=document.getElementById("fromDate").value,t=document.getElementById("toDate").value,e=document.getElementById("reportEmployee").value,p=document.getElementById("reportPaccs").value;
+    if(f)q.set("from_date",f);if(t)q.set("to_date",t);if(e)q.set("employee_id",e);if(p)q.set("paccs_id",p);
+    const data=await api("/api/admin/call-reports?"+q.toString());
+    state.adminReports=data.data||[];
+    document.getElementById("reportTable").innerHTML=(data.data||[]).map(r=>`<tr>
+      <td>${esc(r.call_id)}</td><td>${esc(r.call_date)}<br>${r.call_time?new Date(r.call_time).toLocaleTimeString():""}</td>
+      <td>${esc(r.employee_code)} - ${esc(r.employee_name)}</td><td>${esc(r.paccs_code)} - ${esc(r.paccs_name)}</td>
+      <td>${esc(r.reason)}<br><small>${esc(r.remarks||"")}</small></td><td>${esc(r.call_status)}</td><td>${esc(r.complaint_status)}</td></tr>`).join("") || `<tr><td colspan="7">No calls found.</td></tr>`;
+    const re=document.getElementById("reportEmployee"),rp=document.getElementById("reportPaccs");
+    if(re.options.length===1) re.insertAdjacentHTML("beforeend",state.employees.map(e=>`<option value="${e.id}">${esc(e.employee_code)} - ${esc(e.employee_name)}</option>`).join(""));
+    if(rp.options.length===1) rp.insertAdjacentHTML("beforeend",state.paccs.map(p=>`<option value="${p.id}">${esc(p.paccs_code)} - ${esc(p.paccs_name)}</option>`).join(""));
+  }catch(e){alert(e.message)}
+}
+function fillSalarySelect(){
+  document.getElementById("salaryEmployee").innerHTML=state.employees.filter(e=>e.active).map(e=>`<option value="${e.id}">${esc(e.employee_code)} - ${esc(e.employee_name)}</option>`).join("");
+}
+async function saveSalary(){
+  try{
+    const employee=state.employees.find(e=>String(e.id)===String(document.getElementById("salaryEmployee").value));
+    const body={
+      employee_id:Number(document.getElementById("salaryEmployee").value),
+      salary_month:document.getElementById("salaryMonth").value,
+      working_days:Number(document.getElementById("workingDays").value||26),
+      full_days:Number(document.getElementById("fullDays").value||0),
+      half_days:Number(document.getElementById("halfDays").value||0),
+      absent_days:Number(document.getElementById("absentDays").value||0),
+      basic_salary:Number(document.getElementById("basicSalary").value || employee?.basic_salary || 0),
+      allowance:Number(document.getElementById("allowance").value || employee?.allowance || 0),
+      deduction:Number(document.getElementById("deduction").value||0),
+      payment_date:document.getElementById("paymentDate").value||null
+    };
+    if(!body.salary_month) return alert("Salary month is required");
+    const data=await api("/api/admin/salary",{method:"POST",body:JSON.stringify(body)});
+    alert(data.message);loadAdmin();
+  }catch(e){alert(e.message)}
+}
+function renderSalary(){
+  document.getElementById("salaryTable").innerHTML=state.salary.map(s=>`<tr>
+    <td>${esc(s.salary_month)}</td><td>${esc(s.employee_code)} - ${esc(s.employee_name)}</td>
+    <td>${s.working_days}</td><td>${s.full_days}</td><td>${s.half_days}</td><td>${s.absent_days}</td>
+    <td>${Number(s.payable_days||0).toFixed(1)}</td><td>${Number(s.net_salary||0).toFixed(2)}</td><td>${esc(s.payment_date||"")}</td></tr>`).join("") || `<tr><td colspan="9">No salary records.</td></tr>`;
+}
+
+async function loadEmployee(){
+  try{
+    const [me,assign,calls]=await Promise.all([api("/api/employee/me"),api("/api/employee/assignments"),api("/api/employee/calls/today")]);
+    currentUser=me.employee;employeeAssignments=assign.assignments||[];employeeCalls=calls.calls||[];
+    document.getElementById("empAssignedCount").textContent=employeeAssignments.length;
+    document.getElementById("empTodayCount").textContent=employeeCalls.length;
+    document.getElementById("empDayStatus").textContent=employeeCalls.length?getCurrentDayStatusHint(employeeCalls):"—";
+    const p=document.getElementById("empPaccs");
+    p.innerHTML=employeeAssignments.map(a=>`<option value="${a.paccs_id}">${esc(a.paccs_code)} - ${esc(a.paccs_name)}</option>`).join("");
+    document.getElementById("empAssignmentsTable").innerHTML=employeeAssignments.map(a=>`<tr><td>${esc(a.paccs_code)}</td><td>${esc(a.paccs_name)}</td><td>${Number(a.pending_cheque_count||0)}</td></tr>`).join("");
+    document.getElementById("empCallsTable").innerHTML=employeeCalls.map(c=>{
+      const loc=(c.latitude!=null&&c.longitude!=null)?`<a target="_blank" href="https://www.google.com/maps?q=${c.latitude},${c.longitude}">Map</a>`:"—";
+      return `<tr><td>${esc(c.call_id)}</td><td>${new Date(c.call_time).toLocaleTimeString()}</td><td>${esc(c.paccs_code)} - ${esc(c.paccs_name)}</td><td>${esc(c.reason)}</td><td>${esc(c.call_status)}</td><td>${loc}</td></tr>`;
+    }).join("") || `<tr><td colspan="6">No calls today.</td></tr>`;
+    document.getElementById("saveCallButton").disabled=employeeCalls.length>=2;
+    requestLocation();
+  }catch(e){showMsg("empMsg",e.message,false)}
+}
+function getCurrentDayStatusHint(calls){
+  const late=calls.some(c=>{const d=new Date(c.call_time);return d.getHours()>10||(d.getHours()===10&&d.getMinutes()>=30)});
+  return late?"Half Day":"Full Day";
+}
+async function saveEmployeeCall(){
+  hideMsg("empMsg");
+  if(employeeCalls.length>=2) return showMsg("empMsg","Maximum 2 PACCS calls allowed per day.");
+  let loc={latitude:null,longitude:null};
+  try{
+    loc=await getLocation();
+  }catch(e){}
+  try{
+    const body={
+      paccs_id:Number(document.getElementById("empPaccs").value),
+      reason:document.getElementById("empReason").value,
+      remarks:document.getElementById("empRemarks").value.trim(),
+      call_status:document.getElementById("empCallStatus").value,
+      latitude:loc.latitude,longitude:loc.longitude
+    };
+    const data=await api("/api/employee/calls",{method:"POST",body:JSON.stringify(body)});
+    showMsg("empMsg",`${data.message} • ${data.call_id} • ${data.day_status}`,true);
+    document.getElementById("empRemarks").value="";
+    await loadEmployee();
+  }catch(e){showMsg("empMsg",e.message,false)}
+}
+function getLocation(){
+  return new Promise((resolve,reject)=>{
+    if(!navigator.geolocation)return reject(new Error("Location is not supported by this browser"));
+    navigator.geolocation.getCurrentPosition(
+      p=>resolve({latitude:p.coords.latitude,longitude:p.coords.longitude}),
+      err=>reject(err),{enableHighAccuracy:true,timeout:10000,maximumAge:30000}
+    );
+  });
+}
+async function requestLocation(){
+  if(role!=="employee")return;
+  try{
+    const loc=await getLocation();
+    await api("/api/employee/location",{method:"POST",body:JSON.stringify(loc)});
+  }catch(e){}
+}
+
+function fillChequePaccs(){
+  const el=document.getElementById("chequePaccs");
+  if(!el)return;
+  el.innerHTML=state.paccs.filter(p=>p.active).map(p=>`<option value="${p.id}">${esc(p.paccs_code)} - ${esc(p.paccs_name)}</option>`).join("");
+}
+async function loadAdminCheques(showErrors=true){
+  try{
+    const status=document.getElementById("adminChequeStatus")?.value||"Pending";
+    const q=new URLSearchParams();if(status)q.set("status",status);
+    const data=await api("/api/admin/cheque-pending?"+q.toString());state.adminCheques=data.data||[];
+    document.getElementById("adminChequeCount").textContent=state.adminCheques.filter(x=>x.status==="Pending").length+" Pending";
+    document.getElementById("adminChequeTable").innerHTML=state.adminCheques.map(c=>`<tr><td>${esc(c.paccs_code)} - ${esc(c.paccs_name)}</td><td><b>${esc(c.customer_name)}</b><br>${esc(c.customer_mobile||"")}</td><td>${esc(c.cheque_number||"")}</td><td>${esc(c.cheque_date||"")}</td><td>₹${Number(c.amount||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td>${esc(c.status)}</td><td>${esc(c.remarks||"")}</td><td>${c.status==="Pending"?`<button class="btn btn-accent" onclick="updateChequeStatus(${c.id},'Collected')">Collected</button> <button class="btn btn-danger" onclick="updateChequeStatus(${c.id},'Cancelled')">Cancel</button>`:`<button class="btn btn-danger" onclick="deleteCheque(${c.id})">Delete</button>`}</td></tr>`).join("")||'<tr><td colspan="8">No cheque records found.</td></tr>';
+  }catch(e){if(showErrors)alert(e.message)}
+}
+async function saveChequePending(){
+  try{
+    const body={paccs_id:Number(document.getElementById("chequePaccs").value),customer_name:document.getElementById("chequeCustomerName").value.trim(),customer_mobile:document.getElementById("chequeCustomerMobile").value.trim(),cheque_number:document.getElementById("chequeNumber").value.trim(),cheque_date:document.getElementById("chequeDate").value||null,amount:Number(document.getElementById("chequeAmount").value||0),remarks:document.getElementById("chequeRemarks").value.trim()};
+    if(!body.paccs_id||!body.customer_name)return alert("PACCS and customer name are required");
+    const data=await api("/api/admin/cheque-pending",{method:"POST",body:JSON.stringify(body)});alert(data.message);
+    ["chequeCustomerName","chequeCustomerMobile","chequeNumber","chequeDate","chequeRemarks"].forEach(id=>document.getElementById(id).value="");document.getElementById("chequeAmount").value="0";
+    await loadAdminCheques();await loadAdmin();
+  }catch(e){alert(e.message)}
+}
+async function updateChequeStatus(id,status){if(!confirm("Change status to "+status+"?"))return;try{const d=await api("/api/admin/cheque-pending/"+id,{method:"PATCH",body:JSON.stringify({status})});alert(d.message);await loadAdminCheques();await loadAdmin()}catch(e){alert(e.message)}}
+async function deleteCheque(id){if(!confirm("Delete this cheque record?"))return;try{const d=await api("/api/admin/cheque-pending/"+id,{method:"DELETE"});alert(d.message);await loadAdminCheques();await loadAdmin()}catch(e){alert(e.message)}}
+async function loadEmployeeCheques(){
+  try{
+    const q=new URLSearchParams(),p=document.getElementById("empChequePaccs")?.value||"",s=document.getElementById("empChequeStatus")?.value||"Pending";if(p)q.set("paccs_id",p);if(s)q.set("status",s);
+    const d=await api("/api/employee/cheque-pending?"+q.toString());employeeCheques=d.data||[];
+    document.getElementById("empPendingChequeCount").textContent=employeeCheques.filter(x=>x.status==="Pending").length;
+    document.getElementById("empChequePaccs").innerHTML='<option value="">All My PACCS</option>'+employeeAssignments.map(a=>`<option value="${a.paccs_id}">${esc(a.paccs_code)} - ${esc(a.paccs_name)}</option>`).join("");document.getElementById("empChequePaccs").value=p;
+    document.getElementById("empChequeTable").innerHTML=employeeCheques.map(c=>`<tr><td>${esc(c.paccs_code)}</td><td>${esc(c.customer_name)}</td><td>${esc(c.customer_mobile||"")}</td><td>${esc(c.cheque_number||"")}</td><td>${esc(c.cheque_date||"")}</td><td>₹${Number(c.amount||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td>${esc(c.status)}</td><td>${esc(c.remarks||"")}</td></tr>`).join("")||'<tr><td colspan="8">No cheque records found for your assigned PACCS.</td></tr>';
+  }catch(e){showMsg("empMsg",e.message,false)}
+}
+async function loadEmployeeProfile(){try{const d=await api("/api/employee/me"),e=d.employee;document.getElementById("profileEmployeeCode").value=e.employee_code||"";document.getElementById("profileEmployeeName").value=e.employee_name||"";document.getElementById("profileMobile").value=e.mobile||"";document.getElementById("profileDesignation").value=e.designation||"";document.getElementById("profileActive").value=e.active?"Active":"Inactive"}catch(e){alert(e.message)}}
+async function loadEmployeeReports(){
+  try{
+    const q=new URLSearchParams(),f=document.getElementById("empFromDate")?.value||"",t=document.getElementById("empToDate")?.value||"",p=document.getElementById("empReportPaccs")?.value||"";if(f)q.set("from_date",f);if(t)q.set("to_date",t);if(p)q.set("paccs_id",p);
+    const d=await api("/api/employee/reports?"+q.toString());employeeReports=d.data||[];
+    const sel=document.getElementById("empReportPaccs"),keep=p;sel.innerHTML='<option value="">All</option>'+employeeAssignments.map(a=>`<option value="${a.paccs_id}">${esc(a.paccs_code)} - ${esc(a.paccs_name)}</option>`).join("");sel.value=keep;
+    document.getElementById("empReportTable").innerHTML=employeeReports.map(r=>`<tr><td>${esc(r.call_id)}</td><td>${esc(r.call_date)}<br>${r.call_time?new Date(r.call_time).toLocaleTimeString():""}</td><td>${esc(r.paccs_code)} - ${esc(r.paccs_name)}</td><td>${esc(r.reason)}<br><small>${esc(r.remarks||"")}</small></td><td>${esc(r.call_status)}</td><td>${esc(r.complaint_status)}</td></tr>`).join("")||'<tr><td colspan="6">No reports found.</td></tr>';
+  }catch(e){alert(e.message)}
+}
+function downloadExcel(filename,sheetName,rows){if(typeof XLSX==="undefined")return alert("Excel library did not load. Check internet connection.");const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,sheetName);XLSX.writeFile(wb,filename)}
+function downloadPDF(filename,title,headers,rows){if(!window.jspdf?.jsPDF)return alert("PDF library did not load. Check internet connection.");const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:"landscape",unit:"mm",format:"a4"});doc.setFontSize(14);doc.text(title,14,14);doc.autoTable({startY:20,head:[headers],body:rows,fontSize:7,margin:{left:10,right:10}});doc.save(filename)}
+function exportAdminReportExcel(){downloadExcel("Call_Reports.xlsx","Call Reports",[["Call ID","Date","Time","Employee ID","Employee","PACCS ID","PACCS","Reason","Remarks","Status","Complaint Status"],...state.adminReports.map(r=>[r.call_id,r.call_date,r.call_time?new Date(r.call_time).toLocaleTimeString():"",r.employee_code,r.employee_name,r.paccs_code,r.paccs_name,r.reason,r.remarks||"",r.call_status,r.complaint_status])])}
+function exportAdminReportPDF(){downloadPDF("Call_Reports.pdf","Call Tracker - Call Reports",["Call ID","Date","Time","Employee","PACCS","Reason","Status","Complaint"],state.adminReports.map(r=>[r.call_id,r.call_date,r.call_time?new Date(r.call_time).toLocaleTimeString():"",`${r.employee_code} - ${r.employee_name}`,`${r.paccs_code} - ${r.paccs_name}`,r.reason,r.call_status,r.complaint_status]))}
+function exportEmployeeReportExcel(){downloadExcel("My_Call_Reports.xlsx","My Reports",[["Call ID","Date","Time","PACCS ID","PACCS","Reason","Remarks","Status","Complaint Status"],...employeeReports.map(r=>[r.call_id,r.call_date,r.call_time?new Date(r.call_time).toLocaleTimeString():"",r.paccs_code,r.paccs_name,r.reason,r.remarks||"",r.call_status,r.complaint_status])])}
+function exportEmployeeReportPDF(){downloadPDF("My_Call_Reports.pdf","Call Tracker - My Reports",["Call ID","Date","Time","PACCS","Reason","Remarks","Status","Complaint"],employeeReports.map(r=>[r.call_id,r.call_date,r.call_time?new Date(r.call_time).toLocaleTimeString():"",`${r.paccs_code} - ${r.paccs_name}`,r.reason,r.remarks||"",r.call_status,r.complaint_status]))}
+
+if(token && role && currentUser) openApp();
+
+</script>
+
+<script id="edit-functions">
+let editContext = null;
+function modalField(label,name,value,type="text",required=false){
+  const req=required?"required":"";
+  const safe=esc(value??"");
+  if(type==="active") return `<div class="field"><label>${label}</label><select name="${name}" required><option value="true" ${String(value)==="true"?"selected":""}>Active</option><option value="false" ${String(value)==="false"?"selected":""}>Inactive</option></select></div>`;
+  if(type==="paccsSelect") return `<div class="field"><label>${label}</label><select name="${name}" required>${state.paccs.filter(p=>p.active).map(p=>`<option value="${p.id}" ${Number(value)===Number(p.id)?"selected":""}>${esc(p.paccs_code)} - ${esc(p.paccs_name)}</option>`).join("")}</select></div>`;
+  const inputType=type==="number"?"number":type;
+  const step=type==="number"?'step="0.01" min="0"':'';
+  return `<div class="field"><label>${label}</label><input name="${name}" type="${inputType}" value="${safe}" ${step} ${req}></div>`;
+}
+function openEditModal(type,id){
+  let record, title, fields="";
+  if(type==="employee"){
+    record=state.employees.find(x=>Number(x.id)===Number(id)); title="Edit Employee";
+    if(!record)return alert("Employee record not found");
+    fields+=modalField("Employee ID","employee_code",record.employee_code,"text",true);
+    fields+=modalField("Employee Name","employee_name",record.employee_name,"text",true);
+    fields+=modalField("Mobile","mobile",record.mobile||"","text");
+    fields+=modalField("Designation","designation",record.designation||"","text");
+    fields+=modalField("Basic Salary","basic_salary",record.basic_salary||0,"number",true);
+    fields+=modalField("Allowance","allowance",record.allowance||0,"number",true);
+    fields+=modalField("Account Status","active",record.active,"active",true);
+  }else if(type==="paccs"){
+    record=state.paccs.find(x=>Number(x.id)===Number(id)); title="Edit PACCS";
+    if(!record)return alert("PACCS record not found");
+    fields+=modalField("PACCS Code / ID","paccs_code",record.paccs_code,"text",true);
+    fields+=modalField("PACCS Name","paccs_name",record.paccs_name,"text",true);
+    fields+=modalField("Status","active",record.active,"active",true);
+  }else if(type==="assignment"){
+    record=state.assignments.find(x=>Number(x.id)===Number(id)); title="Edit Assignment";
+    if(!record)return alert("Assignment not found");
+    fields+=`<div class="field"><label>Employee</label><input value="${esc(record.employee_code)} - ${esc(record.employee_name)}" readonly></div>`;
+    fields+=modalField("Replace Assigned PACCS","paccs_id",record.paccs_id,"paccsSelect",true);
+    fields+=`<div class="small-note">Employee remains the same. Only the assigned PACCS is changed; the 5–25 assignment rule remains.</div>`;
+  }else{return;}
+  editContext={type,id:Number(id)};
+  document.getElementById("editModalTitle").textContent=title;
+  document.getElementById("editModalBody").innerHTML=fields;
+  document.getElementById("editModal").classList.remove("hidden");
+}
+function closeEditModal(){document.getElementById("editModal").classList.add("hidden");editContext=null;}
+async function saveEditRecord(event){
+  event.preventDefault();
+  if(!editContext)return;
+  const form=event.currentTarget;
+  const data=Object.fromEntries(new FormData(form).entries());
+  if("active" in data)data.active=data.active==="true";
+  if("basic_salary" in data)data.basic_salary=Number(data.basic_salary||0);
+  if("allowance" in data)data.allowance=Number(data.allowance||0);
+  if("paccs_id" in data)data.paccs_id=Number(data.paccs_id);
+  const {type,id}=editContext;
+  const url=type==="employee"?`/api/admin/employees/${id}`:type==="paccs"?`/api/admin/paccs/${id}`:`/api/admin/assignments/${id}`;
+  try{
+    const result=await api(url,{method:"PUT",body:JSON.stringify(data)});
+    alert(result.message||"Updated successfully");
+    closeEditModal();
+    await loadAdmin();
+  }catch(error){alert(error.message);}
+}
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeEditModal();});
+</script>
+
+</body>
+</html>
