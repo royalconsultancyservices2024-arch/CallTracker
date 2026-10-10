@@ -587,7 +587,38 @@ async function loadEmployeeReports(){
   }catch(e){alert(e.message)}
 }
 function downloadExcel(filename,sheetName,rows){if(typeof XLSX==="undefined")return alert("Excel library did not load. Check internet connection.");const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,sheetName);XLSX.writeFile(wb,filename)}
-function downloadPDF(filename,title,headers,rows){if(!window.jspdf?.jsPDF)return alert("PDF library did not load. Check internet connection.");const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:"landscape",unit:"mm",format:"a4"});doc.setFontSize(14);doc.text(title,14,14);doc.autoTable({startY:20,head:[headers],body:rows,fontSize:7,margin:{left:10,right:10}});doc.save(filename)}
+
+function downloadPDF(filename, title, headers, rows) {
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert("PDF library load ஆகவில்லை. Internet connection-ஐ சரிபார்க்கவும்.");
+        return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({
+        orientation: "landscape",
+        unit: "mm",
+        format: "a4"
+    });
+
+    doc.setFontSize(14);
+    doc.text(title, 14, 14);
+
+    if (typeof doc.autoTable !== "function") {
+        alert("PDF table plugin load ஆகவில்லை. Page-ஐ refresh செய்து மீண்டும் முயற்சிக்கவும்.");
+        return;
+    }
+
+    doc.autoTable({
+        startY: 20,
+        head: [headers],
+        body: rows,
+        styles: { fontSize: 7 },
+        margin: { left: 10, right: 10 }
+    });
+
+    doc.save(filename);
+}
 function exportAdminReportExcel(){downloadExcel("Call_Reports.xlsx","Call Reports",[["Call ID","Date","Time","Employee ID","Employee","PACCS ID","PACCS","Reason","Remarks","Status","Complaint Status"],...state.adminReports.map(r=>[r.call_id,r.call_date,r.call_time?new Date(r.call_time).toLocaleTimeString():"",r.employee_code,r.employee_name,r.paccs_code,r.paccs_name,r.reason,r.remarks||"",r.call_status,r.complaint_status])])}
 function exportAdminReportPDF(){downloadPDF("Call_Reports.pdf","Call Tracker - Call Reports",["Call ID","Date","Time","Employee","PACCS","Reason","Status","Complaint"],state.adminReports.map(r=>[r.call_id,r.call_date,r.call_time?new Date(r.call_time).toLocaleTimeString():"",`${r.employee_code} - ${r.employee_name}`,`${r.paccs_code} - ${r.paccs_name}`,r.reason,r.call_status,r.complaint_status]))}
 function exportEmployeeReportExcel(){downloadExcel("My_Call_Reports.xlsx","My Reports",[["Call ID","Date","Time","PACCS ID","PACCS","Reason","Remarks","Status","Complaint Status"],...employeeReports.map(r=>[r.call_id,r.call_date,r.call_time?new Date(r.call_time).toLocaleTimeString():"",r.paccs_code,r.paccs_name,r.reason,r.remarks||"",r.call_status,r.complaint_status])])}
