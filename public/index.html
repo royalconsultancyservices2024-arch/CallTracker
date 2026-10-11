@@ -70,6 +70,20 @@ th{background:#f8fafc;font-weight:800}.table-wrap{overflow:auto}
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style id="professional-salary-slip">
+.salary-slip{font-family:Arial,sans-serif;color:#222;max-width:780px;margin:0 auto;padding:28px;background:white;font-size:13px}
+.slip-header{text-align:center}.company{font-size:24px;font-weight:bold;letter-spacing:1px}
+.subtitle{font-size:17px;font-weight:bold;margin-top:8px}.rule{border-top:3px solid #333;margin:16px 0 22px}
+.salary-slip table{width:100%;border-collapse:collapse;margin:10px 0 22px}
+.salary-slip td,.salary-slip th{border:1px solid #888;padding:10px}
+.salary-slip th{text-align:left;background:#eee}.salary-slip .amount{text-align:right;white-space:nowrap}
+.salary-slip h3{font-size:13px;margin:22px 0 8px;border-bottom:1px solid #888;padding-bottom:6px}
+.salary-slip .employee-info td{width:25%}.salary-slip .net th{font-size:15px;background:#e8e8e8}
+.salary-slip .signatures{display:flex;justify-content:space-between;margin-top:65px}
+.salary-slip footer{text-align:center;border-top:1px solid #aaa;margin-top:35px;padding-top:10px;font-size:10px}
+@page{size:A4;margin:15mm}
+@media print{body{margin:0}.salary-slip{padding:0;max-width:none}}
+</style>
 </head>
 <body>
 
@@ -176,26 +190,67 @@ th{background:#f8fafc;font-weight:800}.table-wrap{overflow:auto}
             </div>
           </section>
 
-          <section id="salaryPage" class="page">
-            <div class="card"><h2>Salary Records</h2>
-              <div class="grid-3">
-                <div class="field"><label>Employee</label><select id="salaryEmployee"></select></div>
-                <div class="field"><label>Salary Month</label><input id="salaryMonth" type="month"></div>
-                <div class="field"><label>Working Days</label><input id="workingDays" type="number" value="26" min="1"></div>
-                <div class="field"><label>Full Days</label><input id="fullDays" type="number" value="0" min="0"></div>
-                <div class="field"><label>Half Days</label><input id="halfDays" type="number" value="0" min="0"></div>
-                <div class="field"><label>Absent Days</label><input id="absentDays" type="number" value="0" min="0"></div>
-                <div class="field"><label>Basic Salary</label><input id="basicSalary" type="number" step="0.01" value="0"></div>
-                <div class="field"><label>Allowance</label><input id="allowance" type="number" step="0.01" value="0"></div>
-                <div class="field"><label>Deduction</label><input id="deduction" type="number" step="0.01" value="0"></div>
-                <div class="field"><label>Payment Date</label><input id="paymentDate" type="date"></div>
-                <div><button class="btn btn-accent" onclick="saveSalary()">Save Salary</button></div>
-              </div>
-              <div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Month</th><th>Employee</th><th>Working</th><th>Full</th><th>Half</th><th>Absent</th><th>Payable</th><th>Net Salary</th><th>Payment</th></tr></thead><tbody id="salaryTable"></tbody></table></div>
-            </div>
-          </section>
+<section id="salaryPage" class="page">
+  <div class="card">
+    <h2>Professional Salary Slip</h2>
 
-          <section id="chequePage" class="page">
+    <div class="grid-3">
+      <div class="field"><label>Employee</label><select id="salaryEmployee"></select></div>
+      <div class="field"><label>Salary Month</label><input id="salaryMonth" type="month"></div>
+      <div class="field"><label>Payment Date</label><input id="paymentDate" type="date"></div>
+
+      <div class="field"><label>Working Days</label><input id="workingDays" type="number" min="1" value="26"></div>
+      <div class="field"><label>Full Days</label><input id="fullDays" type="number" min="0" value="0"></div>
+      <div class="field"><label>Half Days</label><input id="halfDays" type="number" min="0" value="0"></div>
+      <div class="field"><label>Absent Days</label><input id="absentDays" type="number" min="0" value="0"></div>
+    </div>
+
+    <h3>Earnings</h3>
+    <div class="grid-3">
+      <div class="field"><label>Basic Pay (₹)</label><input id="basicSalary" type="number" min="0" value="0"></div>
+      <div class="field"><label>DA (₹)</label><input id="da" type="number" min="0" value="0"></div>
+      <div class="field"><label>HRA (₹)</label><input id="hra" type="number" min="0" value="0"></div>
+      <div class="field"><label>Special Allowance (₹)</label><input id="specialAllowance" type="number" min="0" value="0"></div>
+      <div class="field"><label>Conveyance (₹)</label><input id="conveyance" type="number" min="0" value="0"></div>
+      <div class="field"><label>Medical Allowance (₹)</label><input id="medicalAllowance" type="number" min="0" value="0"></div>
+      <div class="field"><label>Performance Bonus (₹)</label><input id="performanceBonus" type="number" min="0" value="0"></div>
+    </div>
+
+    <h3>Deductions</h3>
+    <div class="grid-3">
+      <div class="field"><label>EPF / PF (₹)</label><input id="epf" type="number" min="0" value="0"></div>
+      <div class="field"><label>ESI (₹)</label><input id="esi" type="number" min="0" value="0"></div>
+      <div class="field"><label>Professional Tax (₹)</label><input id="professionalTax" type="number" min="0" value="0"></div>
+      <div class="field"><label>TDS (₹)</label><input id="tds" type="number" min="0" value="0"></div>
+      <div class="field"><label>Health Insurance (₹)</label><input id="healthInsurance" type="number" min="0" value="0"></div>
+      <div class="field"><label>Loan / Advance Recovery (₹)</label><input id="loanRecovery" type="number" min="0" value="0"></div>
+      <div class="field"><label>Other Deductions (₹)</label><input id="otherDeductions" type="number" min="0" value="0"></div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>Salary Summary</h3>
+      <p>Gross Earnings: ₹<strong id="salaryGrossPreview">0.00</strong></p>
+      <p>Total Deductions: ₹<strong id="salaryDeductionPreview">0.00</strong></p>
+      <p>Net Salary: ₹<strong id="salaryNetPreview">0.00</strong></p>
+    </div>
+
+    <div class="field">
+      <label>Salary Amount in Words (optional)</label>
+      <input id="salaryAmountWords" type="text" placeholder="Can be generated automatically later">
+    </div>
+
+    <button class="btn btn-accent" onclick="saveSalary()">Save Salary</button>
+
+    <div class="table-wrap" style="margin-top:14px">
+      <table>
+        <thead>
+          <tr><th>Month</th><th>Employee</th><th>Working</th><th>Full</th><th>Half</th><th>Absent</th><th>Payable</th><th>Net Salary</th><th>Payment</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="salaryTable"></tbody>
+      </table>
+    </div>
+  </div>
+</section>          <section id="chequePage" class="page">
             <div class="card">
               <div class="section-head"><h2>Cheque Pending</h2><span id="adminChequeCount" class="status online">0 Pending</span></div>
               <div class="notice">Add cheque details against a PACCS. Employees can see the pending details only when that PACCS is assigned to them.</div>
@@ -456,32 +511,391 @@ async function loadCallReports(){
 function fillSalarySelect(){
   document.getElementById("salaryEmployee").innerHTML=state.employees.filter(e=>e.active).map(e=>`<option value="${e.id}">${esc(e.employee_code)} - ${esc(e.employee_name)}</option>`).join("");
 }
-async function saveSalary(){
-  try{
-    const employee=state.employees.find(e=>String(e.id)===String(document.getElementById("salaryEmployee").value));
-    const body={
-      employee_id:Number(document.getElementById("salaryEmployee").value),
-      salary_month:document.getElementById("salaryMonth").value,
-      working_days:Number(document.getElementById("workingDays").value||26),
-      full_days:Number(document.getElementById("fullDays").value||0),
-      half_days:Number(document.getElementById("halfDays").value||0),
-      absent_days:Number(document.getElementById("absentDays").value||0),
-      basic_salary:Number(document.getElementById("basicSalary").value || employee?.basic_salary || 0),
-      allowance:Number(document.getElementById("allowance").value || employee?.allowance || 0),
-      deduction:Number(document.getElementById("deduction").value||0),
-      payment_date:document.getElementById("paymentDate").value||null
+
+function salaryField(id) {
+  return Number(document.getElementById(id)?.value || 0);
+}
+function amountToWordsINR(value){
+  value=Math.round(Number(value)||0);
+  if(value===0)return "Rupees Zero Only";
+  const ones=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"];
+  const tens=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+  function under1000(n){
+    let out=[];
+    if(n>=100){out.push(ones[Math.floor(n/100)]+" Hundred");n%=100;}
+    if(n>=20){out.push(tens[Math.floor(n/10)]);n%=10;}
+    if(n>0)out.push(ones[n]);
+    return out.join(" ");
+  }
+  let n=value,parts=[];
+  for(const [size,label] of [[10000000,"Crore"],[100000,"Lakh"],[1000,"Thousand"],[100,"Hundred"]]){
+    if(n>=size){const q=Math.floor(n/size);parts.push(under1000(q)+" "+label);n%=size;}
+  }
+  if(n)parts.push(under1000(n));
+  return "Rupees "+parts.join(" ")+" Only";
+}
+
+function calculateSalaryPreview() {
+  const earnings = [
+    "basicSalary", "da", "hra", "specialAllowance",
+    "conveyance", "medicalAllowance", "performanceBonus"
+  ];
+  const deductions = [
+    "epf", "esi", "professionalTax", "tds",
+    "healthInsurance", "loanRecovery", "otherDeductions"
+  ];
+
+  const working = salaryField("workingDays") || 26;
+  const payable = salaryField("fullDays") + salaryField("halfDays") * 0.5;
+  const factor = Math.min(1, payable / working);
+
+  const gross = earnings.reduce((sum, id) => sum + salaryField(id), 0) * factor;
+  const totalDed = deductions.reduce((sum, id) => sum + salaryField(id), 0);
+  const net = gross - totalDed;
+
+  document.getElementById("salaryGrossPreview").textContent =
+    gross.toLocaleString("en-IN", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  document.getElementById("salaryDeductionPreview").textContent =
+    totalDed.toLocaleString("en-IN", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  document.getElementById("salaryNetPreview").textContent =
+    net.toLocaleString("en-IN", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+  return { gross, totalDed, net };
+}
+
+async function saveSalary() {
+  try {
+    const employeeId = Number(document.getElementById("salaryEmployee").value);
+    const month = document.getElementById("salaryMonth").value;
+    if (!employeeId || !month) {
+      return alert("Please select an employee and salary month.");
+    }
+
+    const amounts = {
+      basic_salary: salaryField("basicSalary"),
+      da: salaryField("da"),
+      hra: salaryField("hra"),
+      special_allowance: salaryField("specialAllowance"),
+      conveyance: salaryField("conveyance"),
+      medical_allowance: salaryField("medicalAllowance"),
+      performance_bonus: salaryField("performanceBonus"),
+      epf: salaryField("epf"),
+      esi: salaryField("esi"),
+      professional_tax: salaryField("professionalTax"),
+      tds: salaryField("tds"),
+      health_insurance: salaryField("healthInsurance"),
+      loan_recovery: salaryField("loanRecovery"),
+      other_deductions: salaryField("otherDeductions")
     };
-    if(!body.salary_month) return alert("Salary month is required");
-    const data=await api("/api/admin/salary",{method:"POST",body:JSON.stringify(body)});
-    alert(data.message);loadAdmin();
-  }catch(e){alert(e.message)}
+
+    if (Object.values(amounts).some(v => !Number.isFinite(v) || v < 0)) {
+      return alert("Please enter valid non-negative salary amounts.");
+    }
+
+    const totals = calculateSalaryPreview();
+    const body = {
+      employee_id: employeeId,
+      salary_month: month,
+      working_days: salaryField("workingDays") || 26,
+      full_days: salaryField("fullDays"),
+      half_days: salaryField("halfDays"),
+      absent_days: salaryField("absentDays"),
+      payment_date: document.getElementById("paymentDate").value || null,
+      amount_in_words: document.getElementById("salaryAmountWords").value.trim() || amountToWordsINR(totals.net),
+      ...amounts
+    };
+
+    const result = await api("/api/admin/salary", {
+      method: "POST",
+      body: JSON.stringify(body)
+    });
+
+    alert(result.message || "Salary saved successfully");
+    await loadAdmin();
+  } catch (e) {
+    alert("Unable to save salary: " + e.message);
+  }
 }
 function renderSalary(){
   document.getElementById("salaryTable").innerHTML=state.salary.map(s=>`<tr>
-    <td>${esc(s.salary_month)}</td><td>${esc(s.employee_code)} - ${esc(s.employee_name)}</td>
-    <td>${s.working_days}</td><td>${s.full_days}</td><td>${s.half_days}</td><td>${s.absent_days}</td>
-    <td>${Number(s.payable_days||0).toFixed(1)}</td><td>${Number(s.net_salary||0).toFixed(2)}</td><td>${esc(s.payment_date||"")}</td></tr>`).join("") || `<tr><td colspan="9">No salary records.</td></tr>`;
+    <td>${esc(s.salary_month)}</td>
+    <td>${esc(s.employee_code)} - ${esc(s.employee_name)}</td>
+    <td>${s.working_days}</td>
+    <td>${s.full_days}</td>
+    <td>${s.half_days}</td>
+    <td>${s.absent_days}</td>
+    <td>${Number(s.payable_days||0).toFixed(1)}</td>
+    <td>${Number(s.net_salary||0).toFixed(2)}</td>
+    <td>${esc(s.payment_date||"")}</td>
+    <td>
+      <button class="btn btn-accent" onclick="downloadSalarySlip(${Number(s.id)})">PDF</button>
+      <button class="btn" onclick="printSalarySlip(${Number(s.id)})">Print</button>
+    </td>
+  </tr>`).join("") || `<tr><td colspan="10">No salary records.</td></tr>`;
 }
+
+function getSalarySlipHTML(s) {
+  const money = n =>
+    "₹ " + Number(n || 0).toLocaleString("en-IN", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+  const safe = v => esc(String(v ?? ""));
+  const row = (label, value) =>
+    `<tr><td>${label}</td><td class="amount">${money(value)}</td></tr>`;
+
+  return `
+  <div class="salary-slip">
+    <header class="slip-header">
+      <div class="company">ONWARD e TECHNOLOGIES</div>
+      <div class="subtitle">EMPLOYEE SALARY SLIP</div>
+      <div class="rule"></div>
+    </header>
+
+    <table class="employee-info">
+      <tr>
+        <td><b>Employee Name</b></td><td>${safe(s.employee_name)}</td>
+        <td><b>Employee ID</b></td><td>${safe(s.employee_code)}</td>
+      </tr>
+      <tr>
+        <td><b>Salary Month</b></td><td>${safe(s.salary_month)}</td>
+        <td><b>Payment Date</b></td><td>${safe(s.payment_date || "Not recorded")}</td>
+      </tr>
+      <tr>
+        <td><b>Aadhaar No.</b></td><td>${safe(s.aadhaar_number || "—")}</td>
+        <td><b>PAN No.</b></td><td>${safe(s.pan_number || "—")}</td>
+      </tr>
+      <tr>
+        <td><b>UAN No.</b></td><td>${safe(s.uan_number || "—")}</td>
+        <td><b>Bank Name</b></td><td>${safe(s.bank_name || "—")}</td>
+      </tr>
+      <tr>
+        <td><b>Bank A/c No.</b></td><td>${safe(s.bank_account_number || "—")}</td>
+        <td><b>IFSC Code</b></td><td>${safe(s.ifsc_code || "—")}</td>
+      </tr>
+    </table>
+
+    <h3>ATTENDANCE DETAILS</h3>
+    <table class="slip-table">
+      <thead><tr><th>Description</th><th>Days</th></tr></thead>
+      <tbody>
+        <tr><td>Working Days</td><td class="amount">${Number(s.working_days || 0)}</td></tr>
+        <tr><td>Full Days</td><td class="amount">${Number(s.full_days || 0)}</td></tr>
+        <tr><td>Half Days</td><td class="amount">${Number(s.half_days || 0)}</td></tr>
+        <tr><td>Absent Days</td><td class="amount">${Number(s.absent_days || 0)}</td></tr>
+        <tr><td>Payable Days</td><td class="amount">${Number(s.payable_days || 0).toFixed(1)}</td></tr>
+      </tbody>
+    </table>
+
+    <div class="salary-columns">
+      <div>
+        <h3>EARNINGS</h3>
+        <table class="slip-table">
+          <thead><tr><th>Description</th><th>Amount</th></tr></thead>
+          <tbody>
+            ${row("Basic Pay", s.basic_salary)}
+            ${row("Dearness Allowance (DA)", s.da)}
+            ${row("House Rent Allowance (HRA)", s.hra)}
+            ${row("Special Allowance", s.special_allowance)}
+            ${row("Conveyance", s.conveyance)}
+            ${row("Medical Allowance", s.medical_allowance)}
+            ${row("Performance Bonus", s.performance_bonus)}
+            ${row("Gross Earnings", s.gross_earnings ?? s.net_salary + s.total_deductions)}
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <h3>DEDUCTIONS</h3>
+        <table class="slip-table">
+          <thead><tr><th>Description</th><th>Amount</th></tr></thead>
+          <tbody>
+            ${row("EPF / PF", s.epf)}
+            ${row("ESI", s.esi)}
+            ${row("Professional Tax", s.professional_tax)}
+            ${row("TDS", s.tds)}
+            ${row("Health Insurance", s.health_insurance)}
+            ${row("Loan / Advance Recovery", s.loan_recovery)}
+            ${row("Other Deductions", s.other_deductions)}
+            ${row("Total Deductions", s.total_deductions ?? s.deduction)}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="net-box">
+      <span>NET SALARY PAYABLE</span>
+      <strong>${money(s.net_salary)}</strong>
+    </div>
+
+    <p class="amount-words">
+      <b>Amount in Words:</b>
+      ${safe(s.amount_in_words || "Not recorded")}
+    </p>
+
+    <div class="signatures">
+      <div>Employee Signature<br><br>________________________</div>
+      <div>Authorised Signature<br><br>________________________</div>
+    </div>
+
+    <footer>This is a computer-generated salary statement.</footer>
+  </div>`;
+}
+
+function downloadSalarySlip(id) {
+  const s = state.salary.find(x => Number(x.id) === Number(id));
+
+  if (!s) return alert("Salary record not found. Please reload the page.");
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    return alert("PDF library not loaded. Please check your internet connection.");
+  }
+
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: "mm", format: "a4" });
+    const money = n => "Rs. " + Number(n || 0).toLocaleString("en-IN", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(17);
+    doc.text("ONWARD e TECHNOLOGIES", 105, 15, { align: "center" });
+
+    doc.setFontSize(12);
+    doc.text("EMPLOYEE SALARY SLIP", 105, 22, { align: "center" });
+    doc.setLineWidth(0.6);
+    doc.line(15, 27, 195, 27);
+
+    const rows = [
+      ["Employee Name", s.employee_name || "", "Employee ID", s.employee_code || ""],
+      ["Salary Month", s.salary_month || "", "Payment Date", s.payment_date || "Not recorded"],
+      ["Aadhaar No.", s.aadhaar_number || "—", "PAN No.", s.pan_number || "—"],
+      ["UAN No.", s.uan_number || "—", "Bank Name", s.bank_name || "—"],
+      ["Bank A/c No.", s.bank_account_number || "—", "IFSC Code", s.ifsc_code || "—"],
+      ["Working Days", String(s.working_days || 0), "Payable Days", Number(s.payable_days || 0).toFixed(1)],
+      ["Full Days", String(s.full_days || 0), "Half Days", String(s.half_days || 0)],
+      ["Absent Days", String(s.absent_days || 0), "", ""]
+    ];
+
+    if (typeof doc.autoTable === "function") {
+      doc.autoTable({
+        startY: 31,
+        body: rows,
+        theme: "grid",
+        styles: { fontSize: 8, cellPadding: 2.5 },
+        columnStyles: {
+          0: { fontStyle: "bold", cellWidth: 35 },
+          1: { cellWidth: 55 },
+          2: { fontStyle: "bold", cellWidth: 35 },
+          3: { cellWidth: 55 }
+        }
+      });
+
+      let y = doc.lastAutoTable.finalY + 8;
+
+      doc.autoTable({
+        startY: y,
+        head: [["EARNINGS", "AMOUNT", "DEDUCTIONS", "AMOUNT"]],
+        body: [
+          ["Basic Pay", money(s.basic_salary), "EPF / PF", money(s.epf)],
+          ["DA", money(s.da), "ESI", money(s.esi)],
+          ["HRA", money(s.hra), "Professional Tax", money(s.professional_tax)],
+          ["Special Allowance", money(s.special_allowance), "TDS", money(s.tds)],
+          ["Conveyance", money(s.conveyance), "Health Insurance", money(s.health_insurance)],
+          ["Medical Allowance", money(s.medical_allowance), "Loan / Advance Recovery", money(s.loan_recovery)],
+          ["Performance Bonus", money(s.performance_bonus), "Other Deductions", money(s.other_deductions)]
+        ],
+        theme: "grid",
+        styles: { fontSize: 7.5, cellPadding: 2.5 },
+        headStyles: { fillColor: [45, 55, 72] },
+        columnStyles: {
+          0: { cellWidth: 47 },
+          1: { cellWidth: 43, halign: "right" },
+          2: { cellWidth: 47 },
+          3: { cellWidth: 43, halign: "right" }
+        },
+        didDrawPage: () => {
+          doc.setFontSize(8);
+        }
+      });
+
+      y = doc.lastAutoTable.finalY + 8;
+
+      if (y > 245) {
+        doc.addPage();
+        y = 20;
+      }
+
+      doc.autoTable({
+        startY: y,
+        body: [
+          ["GROSS EARNINGS", money(s.gross_earnings ?? 0)],
+          ["TOTAL DEDUCTIONS", money(s.total_deductions ?? s.deduction)],
+          ["NET SALARY PAYABLE", money(s.net_salary)]
+        ],
+        theme: "grid",
+        styles: { fontSize: 10, cellPadding: 3 },
+        columnStyles: {
+          0: { fontStyle: "bold", cellWidth: 90 },
+          1: { halign: "right", cellWidth: 90 }
+        }
+      });
+
+      const finalY = doc.lastAutoTable.finalY + 8;
+      const words = String(s.amount_in_words || "Not recorded");
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9);
+      doc.text("Amount in Words: " + words, 15, Math.min(finalY, 265), {
+        maxWidth: 180
+      });
+
+      const signY = Math.min(finalY + 22, 280);
+      doc.text("Employee Signature", 20, signY);
+      doc.text("Authorised Signature", 145, signY);
+      doc.line(20, signY - 3, 75, signY - 3);
+      doc.line(145, signY - 3, 195, signY - 3);
+    } else {
+      alert("The PDF table library is missing. Please check your internet connection.");
+      return;
+    }
+
+    doc.save(
+      "Salary_Slip_" +
+      String(s.employee_code || "Employee") + "_" +
+      String(s.salary_month || "Month") + ".pdf"
+    );
+  } catch (e) {
+    alert("Unable to create PDF: " + e.message);
+  }
+}
+function printSalarySlip(id){
+  const s = state.salary.find(x => Number(x.id) === Number(id));
+  if (!s) return alert("Salary record not found. Please reload the page.");
+  const w = window.open("", "_blank", "width=850,height=700");
+  if (!w) return alert("Please allow pop-ups to print the salary slip.");
+  const styles = "body{font-family:Arial,sans-serif;color:#222}" +
+    ".salary-slip{max-width:780px;margin:auto;padding:20px;font-size:13px}" +
+    ".slip-header{text-align:center}.company{font-size:24px;font-weight:bold}" +
+    ".subtitle{font-size:17px;font-weight:bold;margin-top:8px}" +
+    ".rule{border-top:3px solid #333;margin:16px 0 22px}" +
+    ".salary-slip table{width:100%;border-collapse:collapse;margin:10px 0 22px}" +
+    ".salary-slip td,.salary-slip th{border:1px solid #888;padding:10px}" +
+    ".salary-slip th{text-align:left;background:#eee}" +
+    ".salary-slip .amount{text-align:right;white-space:nowrap}" +
+    ".salary-slip h3{font-size:13px;margin:22px 0 8px}" +
+    ".salary-slip .net th{font-size:15px;background:#e8e8e8}" +
+    ".salary-slip .signatures{display:flex;justify-content:space-between;margin-top:65px}" +
+    ".salary-slip footer{text-align:center;margin-top:35px;padding-top:10px;font-size:10px}" +
+    "@page{size:A4;margin:15mm}";
+  w.document.open();
+  w.document.write("<!doctype html><html><head><meta charset='utf-8'><title>Employee Salary Slip</title><style>" +
+    styles + "</style></head><body>" + getSalarySlipHTML(s) + "</body></html>");
+  w.document.close();
+  w.onload = function(){ w.print(); };
+}
+
 
 async function loadEmployee(){
   try{
@@ -650,6 +1064,13 @@ function openEditModal(type,id){
     fields+=modalField("Designation","designation",record.designation||"","text");
     fields+=modalField("Basic Salary","basic_salary",record.basic_salary||0,"number",true);
     fields+=modalField("Allowance","allowance",record.allowance||0,"number",true);
+    fields+=modalField("Aadhaar Card Number","aadhaar_number",record.aadhaar_number||"","text");
+    fields+=modalField("PAN Card Number","pan_number",record.pan_number||"","text");
+    fields+=modalField("UAN Number","uan_number",record.uan_number||"","text");
+    fields+=modalField("Date of Joining","date_of_joining",record.date_of_joining||"","date");
+    fields+=modalField("Bank Name","bank_name",record.bank_name||"","text");
+    fields+=modalField("Bank Account Number","bank_account_number",record.bank_account_number||"","text");
+    fields+=modalField("IFSC Code","ifsc_code",record.ifsc_code||"","text");
     fields+=modalField("Account Status","active",record.active,"active",true);
   }else if(type==="paccs"){
     record=state.paccs.find(x=>Number(x.id)===Number(id)); title="Edit PACCS";

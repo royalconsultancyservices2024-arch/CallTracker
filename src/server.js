@@ -117,7 +117,9 @@ app.post("/api/employee/location",authenticateToken,requireEmployee,async(req,re
 
 /* Admin master lists */
 app.get("/api/admin/employees",authenticateToken,requireAdmin,async(req,res)=>{
-  try { const r=await query("SELECT id,employee_code,employee_name,mobile,designation,basic_salary,allowance,active,created_at FROM employees ORDER BY employee_code"); res.json({success:true,data:r.rows}); }
+  try { const r=await query(`SELECT id,employee_code,employee_name,mobile,designation,basic_salary,allowance,
+      aadhaar_number,pan_number,uan_number,date_of_joining,bank_name,bank_account_number,ifsc_code,active,created_at
+      FROM employees ORDER BY employee_code`); res.json({success:true,data:r.rows}); }
   catch(e) { console.error(e); res.status(500).json({success:false,message:"Failed to load employees"}); }
 });
 app.get("/api/admin/paccs",authenticateToken,requireAdmin,async(req,res)=>{
@@ -126,7 +128,8 @@ app.get("/api/admin/paccs",authenticateToken,requireAdmin,async(req,res)=>{
 });
 
 app.put("/api/admin/employees/:id",authenticateToken,requireAdmin,async(req,res)=>{
-  const {employee_code,employee_name,mobile,designation,basic_salary,allowance,active}=req.body;
+  const {employee_code,employee_name,mobile,designation,basic_salary,allowance,active,
+    aadhaar_number,pan_number,uan_number,date_of_joining,bank_name,bank_account_number,ifsc_code}=req.body;
   if(!String(employee_code||"").trim() || !String(employee_name||"").trim()) {
     return res.status(400).json({success:false,message:"Employee ID and employee name are required"});
   }
@@ -135,9 +138,13 @@ app.put("/api/admin/employees/:id",authenticateToken,requireAdmin,async(req,res)
     return res.status(400).json({success:false,message:"Salary and allowance must be valid non-negative amounts"});
   }
   try {
-    const r=await query(`UPDATE employees SET employee_code=$1,employee_name=$2,mobile=$3,designation=$4,basic_salary=$5,allowance=$6,active=$7
-      WHERE id=$8 RETURNING id,employee_code,employee_name,mobile,designation,basic_salary,allowance,active,created_at`,
-      [String(employee_code).trim(),String(employee_name).trim(),String(mobile||"").trim()||null,String(designation||"").trim()||null,basic,allow,active===true||active==="true",req.params.id]);
+    const r=await query(`UPDATE employees SET employee_code=$1,employee_name=$2,mobile=$3,designation=$4,basic_salary=$5,allowance=$6,active=$7,
+      aadhaar_number=$8,pan_number=$9,uan_number=$10,date_of_joining=$11,bank_name=$12,bank_account_number=$13,ifsc_code=$14
+      WHERE id=$15 RETURNING id,employee_code,employee_name,mobile,designation,basic_salary,allowance,
+      aadhaar_number,pan_number,uan_number,date_of_joining,bank_name,bank_account_number,ifsc_code,active,created_at`,
+      [String(employee_code).trim(),String(employee_name).trim(),String(mobile||"").trim()||null,String(designation||"").trim()||null,basic,allow,active===true||active==="true",
+      String(aadhaar_number||"").trim()||null,String(pan_number||"").trim()||null,String(uan_number||"").trim()||null,
+      date_of_joining||null,String(bank_name||"").trim()||null,String(bank_account_number||"").trim()||null,String(ifsc_code||"").trim().toUpperCase()||null,req.params.id]);
     if(!r.rows.length) return res.status(404).json({success:false,message:"Employee not found"});
     res.json({success:true,message:"Employee updated successfully",data:r.rows[0]});
   } catch(e) {
@@ -323,23 +330,167 @@ app.get("/api/admin/dashboard",authenticateToken,requireAdmin,async(req,res)=>{
   catch(e){console.error(e);res.status(500).json({success:false,message:"Failed to load dashboard"})}
 });
 
+
 /* Salary */
-app.get("/api/admin/salary",authenticateToken,requireAdmin,async(req,res)=>{
-  try {const r=await query(`SELECT sr.id,sr.employee_id,e.employee_code,e.employee_name,sr.salary_month,sr.working_days,sr.full_days,sr.half_days,sr.absent_days,sr.payable_days,sr.basic_salary,sr.allowance,sr.deduction,sr.net_salary,sr.payment_date,sr.created_at FROM salary_records sr JOIN employees e ON e.id=sr.employee_id ORDER BY sr.salary_month DESC,e.employee_code`);res.json({success:true,data:r.rows});}
-  catch(e){console.error(e);res.status(500).json({success:false,message:"Failed to load salary records"})}
-});
-app.post("/api/admin/salary",authenticateToken,requireAdmin,async(req,res)=>{
-  const {employee_id,salary_month,working_days,full_days,half_days,absent_days,basic_salary,allowance,deduction,payment_date}=req.body;
-  if(!employee_id||!salary_month)return res.status(400).json({success:false,message:"Employee and salary month are required"});
+app.get("/api/admin/salary", authenticateToken, requireAdmin, async (req, res) => {
   try {
-    const working=Number(working_days||26),full=Number(full_days||0),half=Number(half_days||0),absent=Number(absent_days||0),basic=Number(basic_salary||0),allow=Number(allowance||0),deduct=Number(deduction||0);
-    if(working<=0||[full,half,absent,basic,allow,deduct].some(x=>!Number.isFinite(x)||x<0))return res.status(400).json({success:false,message:"Salary values must be valid; working days must be greater than zero"});
-    const payable=full+half*0.5,net=(basic/working)*payable+allow-deduct;
-    const r=await query(`INSERT INTO salary_records(employee_id,salary_month,working_days,full_days,half_days,absent_days,payable_days,basic_salary,allowance,deduction,net_salary,payment_date) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) ON CONFLICT(employee_id,salary_month) DO UPDATE SET working_days=EXCLUDED.working_days,full_days=EXCLUDED.full_days,half_days=EXCLUDED.half_days,absent_days=EXCLUDED.absent_days,payable_days=EXCLUDED.payable_days,basic_salary=EXCLUDED.basic_salary,allowance=EXCLUDED.allowance,deduction=EXCLUDED.deduction,net_salary=EXCLUDED.net_salary,payment_date=EXCLUDED.payment_date RETURNING *`,[employee_id,salary_month,working,full,half,absent,payable,basic,allow,deduct,net,payment_date||null]);
-    res.json({success:true,message:"Salary saved successfully",data:r.rows[0]});
-  } catch(e){console.error(e);res.status(500).json({success:false,message:"Failed to save salary"})}
+    const r = await query(`
+      SELECT sr.*, e.employee_code, e.employee_name, e.aadhaar_number, e.pan_number, e.uan_number,
+             e.bank_name, e.bank_account_number, e.ifsc_code, e.date_of_joining
+      FROM salary_records sr
+      JOIN employees e ON e.id = sr.employee_id
+      ORDER BY sr.salary_month DESC, e.employee_code
+    `);
+    res.json({ success: true, data: r.rows });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({
+      success: false,
+      message: "Failed to load salary records"
+    });
+  }
 });
 
+app.post("/api/admin/salary", authenticateToken, requireAdmin, async (req, res) => {
+  const b = req.body;
+  const employeeId = Number(b.employee_id);
+  const month = b.salary_month;
+
+  if (!Number.isInteger(employeeId) || employeeId <= 0 || !month) {
+    return res.status(400).json({
+      success: false,
+      message: "Employee and salary month are required"
+    });
+  }
+
+  const fields = [
+    "basic_salary", "da", "hra", "special_allowance",
+    "conveyance", "medical_allowance", "performance_bonus",
+    "epf", "esi", "professional_tax", "tds",
+    "health_insurance", "loan_recovery", "other_deductions"
+  ];
+
+  const amounts = {};
+  for (const field of fields) {
+    const value = b[field] === undefined || b[field] === ""
+      ? 0
+      : Number(b[field]);
+
+    if (!Number.isFinite(value) || value < 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Salary amounts must be valid non-negative numbers"
+      });
+    }
+    amounts[field] = value;
+  }
+
+  const working = Number(b.working_days ?? 26);
+  const full = Number(b.full_days ?? 0);
+  const half = Number(b.half_days ?? 0);
+  const absent = Number(b.absent_days ?? 0);
+
+  if (
+    !Number.isFinite(working) || working <= 0 ||
+    ![full, half, absent].every(x => Number.isFinite(x) && x >= 0) ||
+    full + half + absent > working
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Please check working days and attendance"
+    });
+  }
+
+  const payable = full + half * 0.5;
+  const gross = fields.slice(0, 7)
+    .reduce((sum, field) => sum + amounts[field], 0);
+
+  const totalDed = fields.slice(7)
+    .reduce((sum, field) => sum + amounts[field], 0);
+
+  const basicPay = amounts.basic_salary * payable / working;
+  const grossPayable = Math.round((basicPay +
+    amounts.da * payable / working +
+    amounts.hra * payable / working +
+    amounts.special_allowance * payable / working +
+    amounts.conveyance * payable / working +
+    amounts.medical_allowance * payable / working +
+    amounts.performance_bonus * payable / working) * 100) / 100;
+
+  const net = Math.round((grossPayable - totalDed) * 100) / 100;
+
+  try {
+    const values = [
+      employeeId, month, working, full, half, absent, payable,
+      amounts.basic_salary, gross - amounts.basic_salary,
+      totalDed, net, b.payment_date || null,
+      amounts.da, amounts.hra, amounts.special_allowance,
+      amounts.conveyance, amounts.medical_allowance,
+      amounts.performance_bonus, amounts.epf, amounts.esi,
+      amounts.professional_tax, amounts.tds,
+      amounts.health_insurance, amounts.loan_recovery,
+      amounts.other_deductions, grossPayable, totalDed,
+      b.amount_in_words || ""
+    ];
+
+    const r = await query(`
+      INSERT INTO salary_records (
+        employee_id, salary_month, working_days, full_days,
+        half_days, absent_days, payable_days, basic_salary,
+        allowance, deduction, net_salary, payment_date,
+        da, hra, special_allowance, conveyance, medical_allowance,
+        performance_bonus, epf, esi, professional_tax, tds,
+        health_insurance, loan_recovery, other_deductions,
+        gross_earnings, total_deductions, amount_in_words
+      )
+      VALUES (
+        $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,
+        $13,$14,$15,$16,$17,$18,$19,$20,$21,$22,
+        $23,$24,$25,$26,$27,$28
+      )
+      ON CONFLICT (employee_id, salary_month) DO UPDATE SET
+        working_days=EXCLUDED.working_days,
+        full_days=EXCLUDED.full_days,
+        half_days=EXCLUDED.half_days,
+        absent_days=EXCLUDED.absent_days,
+        payable_days=EXCLUDED.payable_days,
+        basic_salary=EXCLUDED.basic_salary,
+        allowance=EXCLUDED.allowance,
+        deduction=EXCLUDED.deduction,
+        net_salary=EXCLUDED.net_salary,
+        payment_date=EXCLUDED.payment_date,
+        da=EXCLUDED.da,
+        hra=EXCLUDED.hra,
+        special_allowance=EXCLUDED.special_allowance,
+        conveyance=EXCLUDED.conveyance,
+        medical_allowance=EXCLUDED.medical_allowance,
+        performance_bonus=EXCLUDED.performance_bonus,
+        epf=EXCLUDED.epf,
+        esi=EXCLUDED.esi,
+        professional_tax=EXCLUDED.professional_tax,
+        tds=EXCLUDED.tds,
+        health_insurance=EXCLUDED.health_insurance,
+        loan_recovery=EXCLUDED.loan_recovery,
+        other_deductions=EXCLUDED.other_deductions,
+        gross_earnings=EXCLUDED.gross_earnings,
+        total_deductions=EXCLUDED.total_deductions,
+        amount_in_words=EXCLUDED.amount_in_words
+      RETURNING *
+    `, values);
+
+    res.json({
+      success: true,
+      message: "Salary saved successfully",
+      data: r.rows[0]
+    });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({
+      success: false,
+      message: "Failed to save salary"
+    });
+  }
+});
 app.use("/api",(req,res)=>res.status(404).json({success:false,message:"API endpoint not found"}));
 app.use(express.static(path.join(__dirname,"..","public")));
 app.use((req,res)=>res.sendFile(path.join(__dirname,"..","public","index.html")));
@@ -354,6 +505,17 @@ app.listen(PORT, "0.0.0.0", async () => {
   console.log("Reports Excel/PDF: ENABLED");
   console.log("Employee Profile/Reports: ENABLED");
   console.log("Cheque Pending: ENABLED\n");
-  try { await query("SELECT 1"); console.log("DATABASE CONNECTION SUCCESS"); }
-  catch(e) { console.error("DATABASE CONNECTION FAILED:",e.message); }
+  try {
+    await query("SELECT 1");
+    console.log("DATABASE CONNECTION SUCCESS");
+    // Safe additive migration: existing employee records and tables are preserved.
+    const employeeColumns = [
+      ["aadhaar_number","TEXT"],["pan_number","TEXT"],["uan_number","TEXT"],
+      ["date_of_joining","DATE"],["bank_name","TEXT"],["bank_account_number","TEXT"],["ifsc_code","TEXT"]
+    ];
+    for (const [column, type] of employeeColumns) {
+      await query(`ALTER TABLE employees ADD COLUMN IF NOT EXISTS ${column} ${type}`);
+    }
+    console.log("Employee HR / bank fields checked");
+  } catch(e) { console.error("DATABASE CONNECTION / MIGRATION FAILED:",e.message); }
 });
