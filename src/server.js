@@ -237,7 +237,10 @@ app.post("/api/employee/calls",authenticateToken,requireEmployee,async(req,res)=
   const {paccs_id,reason,remarks,call_status,latitude,longitude}=req.body;
   if(!paccs_id||!reason) return res.status(400).json({success:false,message:"PACCS and reason are required"});
   try {
-    const as=await query("SELECT id FROM employee_paccs_assignments WHERE employee_id=$1 AND paccs_id=$2",[req.user.id,paccs_id]);
+console.log("EMPLOYEE ID:", req.user.id);
+console.log("PACCS ID RECEIVED:", paccs_id);   
+ const as=await query("SELECT id FROM employee_paccs_assignments WHERE employee_id=$1 AND paccs_id=$2",[req.user.id,paccs_id]);
+console.log("ASSIGNMENT MATCH COUNT:", as.rows.length);
     if(!as.rows.length) return res.status(403).json({success:false,message:"This PACCS is not assigned to you"});
     const ct=await query("SELECT COUNT(*)::int AS count FROM call_logs WHERE employee_id=$1 AND call_date=CURRENT_DATE",[req.user.id]);
     if(ct.rows[0].count>=2) return res.status(400).json({success:false,message:"Maximum 2 PACCS calls allowed per day"});
@@ -249,7 +252,6 @@ app.post("/api/employee/calls",authenticateToken,requireEmployee,async(req,res)=
     res.json({success:true,message:"Call saved successfully",call_id:callId,day_status:dayStatus,data:r.rows[0]});
   } catch(e) { console.error(e); res.status(500).json({success:false,message:"Failed to save call",error:e.message}); }
 });
-
 /* Reports: admin sees all; employee sees their own calls only */
 app.get("/api/admin/call-reports",authenticateToken,requireAdmin,async(req,res)=>{
   const {from_date,to_date,employee_id,paccs_id}=req.query;const where=[],vals=[];let n=1;
