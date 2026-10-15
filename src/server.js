@@ -219,14 +219,46 @@ app.delete("/api/admin/assignments/:id",authenticateToken,requireAdmin,async(req
     res.json({success:true,message:"Assignment removed successfully",assignment_count:c.rows[0].count-1});
   } catch(e) { console.error(e); res.status(500).json({success:false,message:"Failed to remove assignment"}); }
 });
-app.get("/api/employee/assignments",authenticateToken,requireEmployee,async(req,res)=>{
+app.get("/api/employee/assignments", authenticateToken, requireEmployee, async (req, res) => {
   try {
-    const r=await query(`SELECT a.id,a.paccs_id,p.paccs_code,p.paccs_name,(SELECT COUNT(*)::int FROM cheque_pending cp WHERE cp.paccs_id=p.id AND cp.status='Pending') AS pending_cheque_count FROM employee_paccs_assignments a JOIN paccs p ON p.id=a.paccs_id WHERE a.employee_id=$1 AND p.active=TRUE ORDER BY p.paccs_code`,[req.user.id]);
-    console.log("EMPLOYEE ASSIGNMENTS:", JSON.stringify(r.rows));
-res.json({success:true,assignments:r.rows,count:r.rows.length});
-  } catch(e) { console.error(e); res.status(500).json({success:false,message:"Failed to load assigned PACCS",error:e.message}); }
-});
+    const r = await query(
+      `SELECT
+         a.id,
+         a.paccs_id,
+         p.paccs_code,
+         p.paccs_name,
+         (
+           SELECT COUNT(*)::int
+           FROM cheque_pending cp
+           WHERE cp.paccs_id = p.id
+             AND cp.status = 'Pending'
+         ) AS pending_cheque_count
+       FROM employee_paccs_assignments a
+       JOIN paccs p ON p.id = a.paccs_id
+       WHERE a.employee_id = $1
+         AND p.active = TRUE
+       ORDER BY p.paccs_code`,
+      [req.user.id]
+    );
 
+    console.log("EMPLOYEE ID:", req.user.id);
+    console.log("EMPLOYEE ASSIGNMENTS:", JSON.stringify(r.rows));
+    console.log("ASSIGNMENT COUNT:", r.rows.length);
+
+    res.json({
+      success: true,
+      assignments: r.rows,
+      count: r.rows.length
+    });
+  } catch (e) {
+    console.error("Failed to load assigned PACCS:", e);
+    res.status(500).json({
+      success: false,
+      message: "Failed to load assigned PACCS",
+      error: e.message
+    });
+  }
+});
 /* Calls */
 app.get("/api/employee/calls/today",authenticateToken,requireEmployee,async(req,res)=>{
   try {
