@@ -222,7 +222,8 @@ app.delete("/api/admin/assignments/:id",authenticateToken,requireAdmin,async(req
 app.get("/api/employee/assignments",authenticateToken,requireEmployee,async(req,res)=>{
   try {
     const r=await query(`SELECT a.id,a.paccs_id,p.paccs_code,p.paccs_name,(SELECT COUNT(*)::int FROM cheque_pending cp WHERE cp.paccs_id=p.id AND cp.status='Pending') AS pending_cheque_count FROM employee_paccs_assignments a JOIN paccs p ON p.id=a.paccs_id WHERE a.employee_id=$1 AND p.active=TRUE ORDER BY p.paccs_code`,[req.user.id]);
-    res.json({success:true,assignments:r.rows,count:r.rows.length});
+    console.log("EMPLOYEE ASSIGNMENTS:", JSON.stringify(r.rows));
+res.json({success:true,assignments:r.rows,count:r.rows.length});
   } catch(e) { console.error(e); res.status(500).json({success:false,message:"Failed to load assigned PACCS",error:e.message}); }
 });
 
