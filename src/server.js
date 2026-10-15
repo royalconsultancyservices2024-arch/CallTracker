@@ -221,6 +221,7 @@ app.delete("/api/admin/assignments/:id",authenticateToken,requireAdmin,async(req
 });
 app.get("/api/employee/assignments", authenticateToken, requireEmployee, async (req, res) => {
   try {
+const search = String(req.query.search || "").trim();
     const r = await query(
       `SELECT
          a.id,
@@ -259,6 +260,32 @@ app.get("/api/employee/assignments", authenticateToken, requireEmployee, async (
     });
   }
 });
+
+/* Employee PACCS search: employees may search all active PACCS.
+   Admin permanent assignments remain unchanged. */
+app.get("/api/employee/paccs", authenticateToken, requireEmployee, async (req, res) => {
+  try {
+    const search = String(req.query.search || "").trim();
+    const r = await query(
+      `SELECT id, paccs_code, paccs_name, 0::int AS pending_cheque_count
+       FROM paccs
+       WHERE active = TRUE
+         AND (
+           $1 = ''
+           OR paccs_code ILIKE '%' || $1 || '%'
+           OR paccs_name ILIKE '%' || $1 || '%'
+         )
+       ORDER BY paccs_code
+       LIMIT 200`,
+      [search]
+    );
+    res.json({ success: true, data: r.rows, count: r.rows.length });
+  } catch (e) {
+    console.error("Employee PACCS search failed:", e);
+    res.status(500).json({ success: false, message: "Failed to search PACCS" });
+  }
+});
+
 /* Calls */
 app.get("/api/employee/calls/today",authenticateToken,requireEmployee,async(req,res)=>{
   try {
@@ -271,8 +298,13 @@ app.post("/api/employee/calls",authenticateToken,requireEmployee,async(req,res)=
 console.log("CALL REQUEST BODY:", JSON.stringify(req.body));
   if(!paccs_id||!reason) return res.status(400).json({success:false,message:"PACCS and reason are required"});
   try {
-    const as=await query("SELECT id FROM employee_paccs_assignments WHERE employee_id=$1 AND paccs_id=$2",[req.user.id,paccs_id]);
-    if(!as.rows.length) return res.status(403).json({success:false,message:"This PACCS is not assigned to you"});
+    const paccs = await query(
+      "SELECT id FROM paccs WHERE id=$1 AND active=TRUE",
+      [paccs_id]
+    );
+    if (!paccs.rows.length) {
+      return res.status(400).json({ success: false, message: "Invalid or inactive PACCS" });
+    }
     const ct=await query("SELECT COUNT(*)::int AS count FROM call_logs WHERE employee_id=$1 AND call_date=CURRENT_DATE",[req.user.id]);
     if(ct.rows[0].count>=2) return res.status(400).json({success:false,message:"Maximum 2 PACCS calls allowed per day"});
     const dayStatus=indiaHalfDay()?"Half Day":"Full Day";
