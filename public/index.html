@@ -107,10 +107,10 @@ th{background:#f8fafc;font-weight:800}.table-wrap{overflow:auto}
         <button class="btn btn-primary" style="width:100%">Login</button>
       </form>
       <div id="forgotPasswordLinkWrap" style="display:block;text-align:right;margin-top:12px">
-        <button type="button" class="btn btn-light" onclick="openForgotPassword()" style="padding:7px 10px">Employee Forgot Password?</button>
+        <button type="button" class="btn btn-light" onclick="openForgotPassword()" style="padding:7px 10px">Forgot Password?</button>
       </div>
       <section id="forgotPasswordPanel" class="card hidden" style="margin-top:16px;padding:16px">
-        <h3 style="margin:0 0 8px">Reset Employee Password</h3>
+        <h3 style="margin:0 0 8px">Forgot Password</h3>
         <p class="muted" style="margin:0 0 12px">A 6-digit OTP will be sent to your verified email address.</p>
         <div class="field"><label for="forgotEmployeeCode">Employee ID</label><input id="forgotEmployeeCode" autocomplete="username" placeholder="Enter Employee ID"></div>
         <button type="button" id="requestPasswordOtpBtn" class="btn btn-primary" style="width:100%" onclick="requestPasswordOtp()">Send OTP</button>
@@ -347,7 +347,18 @@ th{background:#f8fafc;font-weight:800}.table-wrap{overflow:auto}
                 <div><small>Email ID</small><strong id="idCardEmail">—</strong></div><div><small>Account Status</small><strong id="idCardStatus">—</strong></div>
                 <div><small>Email Verification</small><strong id="idCardEmailVerified">—</strong></div>
               </div>
-            </div><div class="row-actions profile-shortcuts"><button class="btn btn-primary" onclick="showPage('empMyPaccsPage','My PACCS');loadEmployeeMyPaccs()">My PACCS</button><button class="btn btn-accent" onclick="showPage('empPaccsPage','Collection Pending');loadEmployeeCheques()">Collection Pending</button></div></div>
+            </div>
+            <div class="card" style="margin-top:18px">
+              <h3>Email Registration & Verification</h3>
+              <p class="notice">Register your email and verify it using the 6-digit OTP. Forgot Password will work only after email verification.</p>
+              <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-items:end">
+                <div class="field"><label for="employeeVerifyEmail">Email Address</label><input id="employeeVerifyEmail" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com" required></div>
+                <div class="field"><label for="employeeVerifyOtp">6-digit Verification OTP</label><input id="employeeVerifyOtp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Enter OTP"></div>
+              </div>
+              <div class="row-actions" style="margin-top:12px"><button type="button" id="employeeRequestEmailOtpBtn" class="btn btn-primary" onclick="requestEmployeeEmailOtp()">Send Verification OTP</button><button type="button" id="employeeVerifyEmailOtpBtn" class="btn btn-accent" onclick="verifyEmployeeEmailOtp()">Verify Email</button><button type="button" class="btn btn-light" onclick="loadEmployeeProfile()">Refresh Status</button></div>
+              <div id="employeeEmailVerifyMsg" class="msg hidden" role="status" aria-live="polite" style="margin-top:12px"></div>
+            </div>
+            <div class="row-actions profile-shortcuts"><button class="btn btn-primary" onclick="showPage('empMyPaccsPage','My PACCS');loadEmployeeMyPaccs()">My PACCS</button><button class="btn btn-accent" onclick="showPage('empPaccsPage','Collection Pending');loadEmployeeCheques()">Collection Pending</button></div></div>
           </section>
           <section id="empLocationPage" class="page">
             <div class="card"><h2>My Location</h2><div class="notice">Location permission must be allowed in your browser. Location is updated during your active login session.</div><p id="employeeLocationStatus">Location has not been updated yet.</p><button class="btn btn-accent" onclick="requestLocation(true)">Update My Location</button></div>
@@ -1144,7 +1155,25 @@ async function loadEmployeeCheques(){
     document.getElementById("empChequeTable").innerHTML=employeeCheques.map(c=>`<tr class="status-row-pending"><td>${esc(c.paccs_code)}</td><td>${esc(c.paccs_name)}</td><td><span class="status cheque-pending">Pending</span></td><td><button class="btn btn-accent" onclick="openEditModal('collectCheque',${Number(c.id)})">Collect</button></td></tr>`).join("")||'<tr><td colspan="4">No pending entries are available. Admin must add cheque pending records under Admin → Cheque Pending.</td></tr>';
   }catch(e){showMsg("empMsg",e.message,false)}
 }
-async function loadEmployeeProfile(){try{const d=await api("/api/employee/me"),e=d.employee;currentUser=e;const cardFields={idCardName:e.employee_name,idCardDesignation:e.designation||"Employee",idCardDesignationDetail:e.designation||"Employee",idCardCode:e.employee_code,idCardAddress:e.address||e.employee_address,idCardMobile:e.mobile,idCardAadhaar:e.aadhaar_number,idCardBloodGroup:e.blood_group,idCardJoining:formatDate(e.date_of_joining),idCardEmail:e.email,idCardEmailVerified:e.email_verified_at?"Verified":"Not verified",idCardStatus:e.active?"Active":"Inactive"};for(const [id,value] of Object.entries(cardFields)){const el=document.getElementById(id);if(el)el.textContent=(value===null||value===undefined||value==="")?"—":value}}catch(e){alert(e.message)}}
+async function loadEmployeeProfile(){try{const d=await api("/api/employee/me"),e=d.employee;currentUser=e;const cardFields={idCardName:e.employee_name,idCardDesignation:e.designation||"Employee",idCardDesignationDetail:e.designation||"Employee",idCardCode:e.employee_code,idCardAddress:e.address||e.employee_address,idCardMobile:e.mobile,idCardAadhaar:e.aadhaar_number,idCardBloodGroup:e.blood_group,idCardJoining:formatDate(e.date_of_joining),idCardEmail:e.email,idCardEmailVerified:e.email_verified_at?"Verified":"Not verified",idCardStatus:e.active?"Active":"Inactive"};for(const [id,value] of Object.entries(cardFields)){const el=document.getElementById(id);if(el)el.textContent=(value===null||value===undefined||value==="")?"—":value}const emailInput=document.getElementById("employeeVerifyEmail");if(emailInput&&!emailInput.value.trim()&&e.email)emailInput.value=e.email;const otpInput=document.getElementById("employeeVerifyOtp");if(otpInput&&e.email_verified_at)otpInput.value="";}catch(e){alert(e.message)}}
+async function requestEmployeeEmailOtp(){
+  const email=document.getElementById("employeeVerifyEmail").value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showMsg("employeeEmailVerifyMsg","Please enter a valid email address.");return;}
+  const btn=document.getElementById("employeeRequestEmailOtpBtn");btn.disabled=true;btn.textContent="Sending OTP...";
+  try{const data=await api("/api/employee/email/request-otp",{method:"POST",body:JSON.stringify({email})});showMsg("employeeEmailVerifyMsg",data.message||"Verification OTP sent. Check your inbox and spam folder.",true);}
+  catch(err){showMsg("employeeEmailVerifyMsg",err.message||"Could not send verification OTP.");}
+  finally{btn.disabled=false;btn.textContent="Send Verification OTP";}
+}
+async function verifyEmployeeEmailOtp(){
+  const email=document.getElementById("employeeVerifyEmail").value.trim().toLowerCase();
+  const otp=document.getElementById("employeeVerifyOtp").value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showMsg("employeeEmailVerifyMsg","Please enter a valid email address.");return;}
+  if(!/^\d{6}$/.test(otp)){showMsg("employeeEmailVerifyMsg","Enter the 6-digit OTP received by email.");return;}
+  const btn=document.getElementById("employeeVerifyEmailOtpBtn");btn.disabled=true;btn.textContent="Verifying...";
+  try{const data=await api("/api/employee/email/verify-otp",{method:"POST",body:JSON.stringify({email,otp})});showMsg("employeeEmailVerifyMsg",data.message||"Email verified successfully.",true);document.getElementById("employeeVerifyOtp").value="";document.getElementById("employeeVerifyEmail").value=email;await loadEmployeeProfile();}
+  catch(err){showMsg("employeeEmailVerifyMsg",err.message||"Email verification failed.");}
+  finally{btn.disabled=false;btn.textContent="Verify Email";}
+}
 async function downloadSalaryFromProfile(){const month=prompt("Enter salary month as YYYY-MM (example: 2026-10):");if(!month)return;if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))return alert("Enter month in YYYY-MM format.");try{const d=await api("/api/employee/salary?month="+encodeURIComponent(month));const rows=d.data||d.salary||[];const found=rows.find(r=>String(r.salary_month||r.month||"").slice(0,7)===month);if(!found)return alert("Salary slip not found for "+month);const html=`<!doctype html><html><head><meta charset="utf-8"><title>Salary Slip</title><style>body{font-family:Arial;padding:28px;color:#222}h2{text-align:center}table{width:100%;border-collapse:collapse}td,th{border:1px solid #aaa;padding:10px;text-align:left}</style></head><body><h2>ONWARD e TECHNOLOGIES</h2><h3>Salary Slip — ${esc(month)}</h3><table><tr><th>Employee</th><td>${esc(currentUser?.employee_name||"")}</td></tr><tr><th>Employee ID</th><td>${esc(currentUser?.employee_code||"")}</td></tr><tr><th>Designation</th><td>${esc(currentUser?.designation||"")}</td></tr><tr><th>Net Salary</th><td>₹${Number(found.net_salary||found.net_pay||0).toLocaleString("en-IN",{minimumFractionDigits:2})}</td></tr><tr><th>Payment Date</th><td>${formatDate(found.payment_date)}</td></tr></table><p>Powered by Onward e Technologies</p><script>window.onload=()=>window.print()<\/script></body></html>`;const blob=new Blob([html],{type:"text/html"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`Salary_Slip_${month}.html`;a.click();URL.revokeObjectURL(url)}catch(e){alert(e.message)}}
 async function loadEmployeeMyPaccs(){try{const d=await api("/api/employee/assignments");const rows=d.assignments||[];document.getElementById("empMyPaccsTable").innerHTML=rows.map(a=>`<tr><td>${esc(a.paccs_code)}</td><td>${esc(a.paccs_name)}</td></tr>`).join("")||'<tr><td colspan="2">No PACCS assigned. Please contact the administrator.</td></tr>'}catch(e){alert(e.message)}}
 async function loadEmployeeReports(){
