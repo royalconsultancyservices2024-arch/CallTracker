@@ -106,8 +106,8 @@ th{background:#f8fafc;font-weight:800}.table-wrap{overflow:auto}
         <div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
         <button class="btn btn-primary" style="width:100%">Login</button>
       </form>
-      <div id="forgotPasswordLinkWrap" style="display:none;text-align:right;margin-top:12px">
-        <button type="button" class="btn btn-light" onclick="toggleForgotPassword(true)" style="padding:7px 10px">Forgot Password?</button>
+      <div id="forgotPasswordLinkWrap" style="display:block;text-align:right;margin-top:12px">
+        <button type="button" class="btn btn-light" onclick="openForgotPassword()" style="padding:7px 10px">Employee Forgot Password?</button>
       </div>
       <section id="forgotPasswordPanel" class="card hidden" style="margin-top:16px;padding:16px">
         <h3 style="margin:0 0 8px">Reset Employee Password</h3>
@@ -419,16 +419,22 @@ function setLoginType(type){
   document.getElementById("loginIdLabel").textContent=type==="admin"?"Username":"Employee ID";
   document.getElementById("loginId").value="";
   document.getElementById("loginPassword").value="";
-  document.getElementById("forgotPasswordLinkWrap").style.display=type==="employee"?"block":"none";
+  document.getElementById("forgotPasswordLinkWrap").style.display="block";
   toggleForgotPassword(false);
   hideMsg("loginMsg");
 }
+function openForgotPassword(){
+  // Make the option discoverable even when the login page initially opens on Admin.
+  if(loginType !== "employee") setLoginType("employee");
+  toggleForgotPassword(true);
+}
+
 function toggleForgotPassword(show){
   const panel=document.getElementById("forgotPasswordPanel");
   if(!panel)return;
   panel.classList.toggle("hidden",!show);
   document.getElementById("loginForm").classList.toggle("hidden",show);
-  document.getElementById("forgotPasswordLinkWrap").style.display=(!show&&loginType==="employee")?"block":"none";
+  document.getElementById("forgotPasswordLinkWrap").style.display=show?"none":"block";
   hideMsg("forgotPasswordMsg");
   if(show){
     document.getElementById("forgotEmployeeCode").value=document.getElementById("loginId").value.trim();
