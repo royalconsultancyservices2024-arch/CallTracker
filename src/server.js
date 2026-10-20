@@ -6,7 +6,6 @@ const jwt = require("jsonwebtoken");
 const { Pool } = require("pg");
 const path = require("path");
 const crypto = require("crypto");
-const nodemailer = require("nodemailer");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -64,16 +63,53 @@ app.get("/api/test-db", async(req,res)=>{
   catch(e) { console.error(e); res.status(500).json({success:false,message:"Database connection failed",error:e.message}); }
 });
 
-/* Email OTP helpers */
-function emailTransporter() {
-  const user = process.env.SMTP_EMAIL;
-  const pass = (process.env.SMTP_APP_PASSWORD || "").replace(/\s+/g, "");
-  if (!user || !pass) throw new Error("Email service is not configured");
-  return nodemailer.createTransport({ service: "gmail", auth: { user, pass } });
+/* Email OTP helpers: Resend HTTPS API (works without SMTP port access) */
+async function sendEmailViaResend({ to, subject, text }) {
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.RESEND_FROM_EMAIL;
+  if (!apiKey || !from) {
+    const err = new Error("Resend email service is not configured. Set RESEND_API_KEY and RESEND_FROM_EMAIL in the hosting environment.");
+    err.status = 503;
+    throw err;
+  }
+
+  let response;
+  try {
+    response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ from, to: [to], subject, text }),
+      signal: AbortSignal.timeout(15000)
+    });
+  } catch (cause) {
+    console.error("Resend network error:", cause.message);
+    const err = new Error("Could not connect to the email service. Please try again later.");
+    err.status = 502;
+    throw err;
+  }
+
+  const responseText = await response.text();
+  let result = {};
+  try { result = responseText ? JSON.parse(responseText) : {}; }
+  catch { result = { message: responseText }; }
+
+  if (!response.ok) {
+    // Log provider details, but never log the API key or OTP.
+    console.error("Resend API rejected email:", response.status, result);
+    const err = new Error("Email delivery failed. Check the Resend sender/domain configuration.");
+    err.status = 502;
+    throw err;
+  }
+  return result;
 }
+
 function otpHash(code) {
   return crypto.createHash("sha256").update(`${code}:${process.env.JWT_SECRET || "calltracker"}`).digest("hex");
 }
+
 async function issueEmailOtp({ employeeId, email, purpose, employeeName }) {
   // Limit new codes to one per minute and five per hour per employee/purpose.
   const limits = await query(`SELECT COUNT(*) FILTER (WHERE created_at > NOW() - INTERVAL '1 minute')::int AS recent_minute,
@@ -82,17 +118,18 @@ async function issueEmailOtp({ employeeId, email, purpose, employeeName }) {
   if (limits.rows[0].recent_minute >= 1 || limits.rows[0].recent_hour >= 5) {
     const err = new Error("Too many OTP requests. Please wait and try again later."); err.status = 429; throw err;
   }
+
   const code = String(crypto.randomInt(0, 1000000)).padStart(6, "0");
+  const subject = purpose === "register_email"
+    ? "Call Tracker - Verify your email"
+    : "Call Tracker - Password reset OTP";
+  const message = `Hello ${employeeName || "Employee"},\n\nYour Call Tracker verification code is ${code}. It expires in 10 minutes. Do not share this code with anyone.\n\nIf you did not request this, you can ignore this email.`;
+
+  // Send first so an OTP is not stored as active if the provider rejects the email.
+  await sendEmailViaResend({ to: email, subject, text: message });
   await query(`UPDATE employee_email_otps SET used_at=NOW() WHERE employee_id=$1 AND purpose=$2 AND used_at IS NULL`, [employeeId, purpose]);
   await query(`INSERT INTO employee_email_otps(employee_id,email,purpose,otp_hash,expires_at,attempts,created_at)
     VALUES($1,$2,$3,$4,NOW()+INTERVAL '10 minutes',0,NOW())`, [employeeId, email, purpose, otpHash(code)]);
-  const transporter = emailTransporter();
-  await transporter.sendMail({
-    from: process.env.SMTP_EMAIL,
-    to: email,
-    subject: purpose === "register_email" ? "Call Tracker - Verify your email" : "Call Tracker - Password reset OTP",
-    text: `Hello ${employeeName || "Employee"},\n\nYour Call Tracker verification code is ${code}. It expires in 10 minutes. Do not share this code with anyone.\n\nIf you did not request this, you can ignore this email.`
-  });
 }
 
 /* Authentication */
