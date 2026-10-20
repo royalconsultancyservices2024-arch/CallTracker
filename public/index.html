@@ -106,6 +106,23 @@ th{background:#f8fafc;font-weight:800}.table-wrap{overflow:auto}
         <div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
         <button class="btn btn-primary" style="width:100%">Login</button>
       </form>
+      <div id="forgotPasswordLinkWrap" style="display:none;text-align:right;margin-top:12px">
+        <button type="button" class="btn btn-light" onclick="toggleForgotPassword(true)" style="padding:7px 10px">Forgot Password?</button>
+      </div>
+      <section id="forgotPasswordPanel" class="card hidden" style="margin-top:16px;padding:16px">
+        <h3 style="margin:0 0 8px">Reset Employee Password</h3>
+        <p class="muted" style="margin:0 0 12px">A 6-digit OTP will be sent to your verified email address.</p>
+        <div class="field"><label for="forgotEmployeeCode">Employee ID</label><input id="forgotEmployeeCode" autocomplete="username" placeholder="Enter Employee ID"></div>
+        <button type="button" id="requestPasswordOtpBtn" class="btn btn-primary" style="width:100%" onclick="requestPasswordOtp()">Send OTP</button>
+        <div id="passwordResetFields" class="hidden" style="margin-top:12px">
+          <div class="field"><label for="passwordResetOtp">6-digit OTP</label><input id="passwordResetOtp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Enter OTP"></div>
+          <div class="field"><label for="passwordResetNewPassword">New Password</label><input id="passwordResetNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></div>
+          <div class="field"><label for="passwordResetConfirmPassword">Confirm New Password</label><input id="passwordResetConfirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Re-enter new password"></div>
+          <button type="button" id="resetPasswordBtn" class="btn btn-primary" style="width:100%" onclick="resetEmployeePassword()">Reset Password</button>
+        </div>
+        <div id="forgotPasswordMsg" class="msg hidden" style="margin-top:10px"></div>
+        <button type="button" class="btn btn-light" onclick="toggleForgotPassword(false)" style="width:100%;margin-top:10px">Back to Login</button>
+      </section>
       <div id="loginMsg" class="msg hidden"></div>
     </div>
   </div>
@@ -402,7 +419,57 @@ function setLoginType(type){
   document.getElementById("loginIdLabel").textContent=type==="admin"?"Username":"Employee ID";
   document.getElementById("loginId").value="";
   document.getElementById("loginPassword").value="";
+  document.getElementById("forgotPasswordLinkWrap").style.display=type==="employee"?"block":"none";
+  toggleForgotPassword(false);
   hideMsg("loginMsg");
+}
+function toggleForgotPassword(show){
+  const panel=document.getElementById("forgotPasswordPanel");
+  if(!panel)return;
+  panel.classList.toggle("hidden",!show);
+  document.getElementById("loginForm").classList.toggle("hidden",show);
+  document.getElementById("forgotPasswordLinkWrap").style.display=(!show&&loginType==="employee")?"block":"none";
+  hideMsg("forgotPasswordMsg");
+  if(show){
+    document.getElementById("forgotEmployeeCode").value=document.getElementById("loginId").value.trim();
+    document.getElementById("passwordResetFields").classList.add("hidden");
+    document.getElementById("passwordResetOtp").value="";
+    document.getElementById("passwordResetNewPassword").value="";
+    document.getElementById("passwordResetConfirmPassword").value="";
+  }
+}
+async function requestPasswordOtp(){
+  const employee_code=document.getElementById("forgotEmployeeCode").value.trim();
+  if(!employee_code){showMsg("forgotPasswordMsg","Enter your Employee ID.");return;}
+  const btn=document.getElementById("requestPasswordOtpBtn");btn.disabled=true;btn.textContent="Sending OTP...";
+  try{
+    const res=await fetch(API+"/api/employee/password/forgot",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({employee_code})});
+    let data={};try{data=await res.json()}catch(e){}
+    if(!res.ok||data.success===false)throw new Error(data.message||"Could not send OTP.");
+    document.getElementById("passwordResetFields").classList.remove("hidden");
+    showMsg("forgotPasswordMsg",data.message||"If your account has a verified email, an OTP will be sent.",true);
+  }catch(err){showMsg("forgotPasswordMsg",err.message||"Could not request OTP.");}
+  finally{btn.disabled=false;btn.textContent="Resend OTP";}
+}
+async function resetEmployeePassword(){
+  const employee_code=document.getElementById("forgotEmployeeCode").value.trim();
+  const otp=document.getElementById("passwordResetOtp").value.trim();
+  const new_password=document.getElementById("passwordResetNewPassword").value;
+  const confirm=document.getElementById("passwordResetConfirmPassword").value;
+  if(!/^\d{6}$/.test(otp)){showMsg("forgotPasswordMsg","Enter the 6-digit OTP.");return;}
+  if(new_password.length<8){showMsg("forgotPasswordMsg","Password must be at least 8 characters.");return;}
+  if(new_password!==confirm){showMsg("forgotPasswordMsg","Passwords do not match.");return;}
+  const btn=document.getElementById("resetPasswordBtn");btn.disabled=true;btn.textContent="Resetting...";
+  try{
+    const res=await fetch(API+"/api/employee/password/reset",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({employee_code,otp,new_password})});
+    let data={};try{data=await res.json()}catch(e){}
+    if(!res.ok||data.success===false)throw new Error(data.message||"Password reset failed.");
+    toggleForgotPassword(false);
+    document.getElementById("loginId").value=employee_code;
+    document.getElementById("loginPassword").value="";
+    showMsg("loginMsg","Password reset successfully. Please log in with your new password.",true);
+  }catch(err){showMsg("forgotPasswordMsg",err.message||"Password reset failed.");}
+  finally{btn.disabled=false;btn.textContent="Reset Password";}
 }
 async function api(path, options={}){
   const headers = {"Content-Type":"application/json", ...(options.headers||{})};
@@ -416,6 +483,8 @@ async function api(path, options={}){
   if(!res.ok) throw new Error(data.message || "Request failed");
   return data;
 }
+
+setLoginType("admin");
 
 document.getElementById("loginForm").addEventListener("submit",async e=>{
   e.preventDefault(); hideMsg("loginMsg");
