@@ -51,7 +51,7 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px 9px;border-bottom:1
 th{background:#f8fafc;font-weight:800}.table-wrap{overflow:auto}
 .btn{border:0;border-radius:8px;padding:10px 14px;font-weight:700}.btn-primary{background:#334e68;color:#fff}
 .btn-accent{background:var(--accent);color:#fff}.btn-danger{background:#b42318;color:#fff}.btn-light{background:#fff;color:var(--text);border:1px solid var(--border)}
-.status{font-size:11px;font-weight:800;padding:5px 8px;border-radius:999px;display:inline-block}.online{background:#ecfdf3;color:var(--success)}.offline{background:#f2f4f7;color:#667085}
+.status{font-size:11px;font-weight:800;padding:5px 8px;border-radius:999px;display:inline-block}.online{background:#ecfdf3;color:var(--success)}.offline{background:#f2f4f7;color:#667085}.cheque-pending{background:#fef3f2;color:#b42318}.cheque-collected{background:#ecfdf3;color:#067647}.cheque-cancelled{background:#f2f4f7;color:#667085}.status-row-pending{background:#fff8f7}.status-row-collected{background:#f5fff8}
 .notice{padding:12px;border-radius:8px;background:#f8fafc;border:1px dashed var(--border);font-size:14px;color:var(--muted);margin-bottom:14px}
 .row-actions{display:flex;gap:8px;flex-wrap:wrap}.map-list{display:grid;gap:10px}
 .location-row{border:1px solid var(--border);border-radius:9px;padding:12px;background:#fff;display:flex;justify-content:space-between;gap:10px;align-items:center}
@@ -66,6 +66,12 @@ th{background:#f8fafc;font-weight:800}.table-wrap{overflow:auto}
 }
 
 .modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.58);z-index:100;display:flex;align-items:center;justify-content:center;padding:18px}.modal-card{width:min(560px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.24);padding:22px}.modal-card h2{margin:0 0 16px}.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}@media(max-width:560px){.modal-grid{grid-template-columns:1fr}}
+.employee-id-card{position:relative;max-width:900px;border:1px solid #d0d5dd;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#fff,#f8fafc);box-shadow:0 8px 22px rgba(16,24,40,.10);margin:12px 0 18px}.id-card-brand{background:#173b67;color:#fff;padding:14px 18px;font-weight:800;letter-spacing:.6px;font-size:13px}.id-card-main{display:flex;gap:16px;align-items:center;padding:22px 20px}.id-card-avatar{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e7eef8;font-size:36px;flex-shrink:0}.id-card-name{font-size:22px;font-weight:800;color:#172b4d}.id-card-role{margin-top:4px;color:#475467}.id-card-code{margin-top:10px;color:#344054}.id-card-details{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border-top:1px solid #e4e7ec;padding:14px 20px}.id-card-details small{display:block;color:#667085;margin-bottom:4px}.id-card-details strong{font-size:13px;overflow-wrap:anywhere}.profile-shortcuts{margin-top:16px}@media(max-width:600px){.id-card-details{grid-template-columns:1fr 1fr}.id-card-name{font-size:18px}}
+.id-card-edit{position:absolute;top:8px;right:10px;z-index:2}
+.id-card-brand{padding-right:100px}
+.id-card-full-details{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border-top:1px solid #e4e7ec;padding:16px 20px}
+.id-card-full-details div{min-width:0}.id-card-full-details small{display:block;color:#667085;margin-bottom:4px}.id-card-full-details strong{display:block;font-size:13px;overflow-wrap:anywhere;color:#172b4d}
+@media(max-width:700px){.id-card-full-details{grid-template-columns:1fr 1fr}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -124,7 +130,7 @@ th{background:#f8fafc;font-weight:800}.table-wrap{overflow:auto}
         <div class="menu-title">Employee Menu</div>
         <button class="menu-btn active" data-page="empHomePage" onclick="showPage('empHomePage','My Dashboard')"><span class="menu-icon">⌂</span>Dashboard</button>
         <button class="menu-btn" data-page="empCallPage" onclick="showPage('empCallPage','New PACCS Call')"><span class="menu-icon">☎</span>New Call</button>
-        <button class="menu-btn" data-page="empPaccsPage" onclick="showPage('empPaccsPage','My PACCS')"><span class="menu-icon">▣</span>My PACCS</button>
+        <button class="menu-btn" data-page="empPaccsPage" onclick="showPage('empPaccsPage','Cheque Collection');loadEmployeeCheques()"><span class="menu-icon">✓</span>Cheque Collection</button>
         <button class="menu-btn" data-page="empTodayPage" onclick="showPage('empTodayPage','Today Calls')"><span class="menu-icon">▤</span>Today Calls</button>
         <button class="menu-btn" data-page="empReportsPage" onclick="showPage('empReportsPage','My Reports');loadEmployeeReports()"><span class="menu-icon">▤</span>My Reports</button>
         <button class="menu-btn" data-page="empProfilePage" onclick="showPage('empProfilePage','My Profile');loadEmployeeProfile()"><span class="menu-icon">◉</span>My Profile</button>
@@ -134,7 +140,7 @@ th{background:#f8fafc;font-weight:800}.table-wrap{overflow:auto}
 
     <section class="main">
       <div class="topbar">
-        <div style="display:flex;align-items:center;gap:10px"><button class="mobile-menu" onclick="toggleSidebar()">☰</button><div id="pageTitle" class="page-title">Dashboard</div></div>
+        <div style="display:flex;align-items:center;gap:10px"><button class="mobile-menu" onclick="toggleSidebar()">☰</button><button id="pageBackButton" class="btn btn-light" onclick="goBackPage()" style="display:none">← Back</button><div id="pageTitle" class="page-title">Dashboard</div></div>
         <div class="top-user"><span id="userBadge" class="user-badge"></span></div>
       </div>
 
@@ -163,7 +169,7 @@ th{background:#f8fafc;font-weight:800}.table-wrap{overflow:auto}
 
           <section id="assignmentsPage" class="page">
             <div class="card"><h2>Permanent PACCS Assignment</h2>
-              <div class="notice">Minimum <strong>5</strong> PACCS per employee • Maximum <strong>25</strong> PACCS • Admin can Add / Remove.</div>
+              <div class="notice">Admin may assign any active PACCS to any employee. There is no minimum or maximum assignment count.</div>
               <div class="grid-3">
                 <div class="field"><label>Employee</label><select id="assignEmployee"></select></div>
                 <div class="field"><label>PACCS</label><select id="assignPaccs"></select></div>
@@ -178,15 +184,16 @@ th{background:#f8fafc;font-weight:800}.table-wrap{overflow:auto}
           </section>
 
           <section id="reportsPage" class="page">
-            <div class="card"><div class="section-head"><h2>Call Reports</h2><div class="row-actions"><button class="btn btn-light" onclick="exportAdminReportExcel()">Excel</button><button class="btn btn-light" onclick="exportAdminReportPDF()">PDF</button></div></div>
+            <div class="card"><div class="section-head"><h2>Reports</h2><div class="row-actions" id="adminReportExportButtons"><button class="btn btn-light" onclick="exportAdminReportExcel()">Excel</button><button class="btn btn-light" onclick="exportAdminReportPDF()">PDF</button></div></div>
               <div class="toolbar">
+                <div class="field"><label>Report Type</label><select id="adminReportType" onchange="loadCallReports()"><option value="calls">Call History</option><option value="pending">Cheque Collection Pending</option><option value="collected">Cheque Collection History</option></select></div>
                 <div class="field"><label>From Date</label><input id="fromDate" type="date"></div>
                 <div class="field"><label>To Date</label><input id="toDate" type="date"></div>
                 <div class="field"><label>Employee</label><select id="reportEmployee"><option value="">All</option></select></div>
                 <div class="field"><label>PACCS</label><select id="reportPaccs"><option value="">All</option></select></div>
                 <button class="btn btn-primary" onclick="loadCallReports()">Load Report</button>
               </div>
-              <div class="table-wrap"><table><thead><tr><th>Call ID</th><th>Date/Time</th><th>Employee</th><th>PACCS</th><th>Reason</th><th>Status</th><th>Complaint</th></tr></thead><tbody id="reportTable"></tbody></table></div>
+              <div class="notice" id="adminReportNotice">Call history for selected filters.</div><div class="table-wrap"><table><thead id="adminReportHead"><tr><th>Call ID</th><th>Date/Time</th><th>Employee</th><th>PACCS</th><th>Reason</th><th>Status</th><th>Complaint</th></tr></thead><tbody id="reportTable"></tbody></table></div>
             </div>
           </section>
 
@@ -252,7 +259,7 @@ th{background:#f8fafc;font-weight:800}.table-wrap{overflow:auto}
   </div>
 </section>          <section id="chequePage" class="page">
             <div class="card">
-              <div class="section-head"><h2>Cheque Pending</h2><span id="adminChequeCount" class="status online">0 Pending</span></div>
+              <div class="section-head"><h2>Cheque Pending</h2><button class="btn btn-accent" onclick="generateQuarterlyCheques()">Generate 4 Quarters for All PACCS</button><span id="adminChequeCount" class="status online">0 Pending</span></div>
               <div class="notice">Add cheque details against a PACCS. Employees can see the pending details only when that PACCS is assigned to them.</div>
               <div class="grid-3">
                 <div class="field"><label>PACCS</label><select id="chequePaccs"></select></div>
@@ -264,8 +271,8 @@ th{background:#f8fafc;font-weight:800}.table-wrap{overflow:auto}
                 <div class="field"><label>Remarks</label><textarea id="chequeRemarks"></textarea></div>
                 <div><button class="btn btn-accent" onclick="saveChequePending()">Save Cheque Pending</button></div>
               </div>
-              <div class="toolbar"><div class="field"><label>Status</label><select id="adminChequeStatus"><option value="Pending">Pending</option><option value="">All</option><option value="Collected">Collected</option><option value="Cancelled">Cancelled</option></select></div><button class="btn btn-primary" onclick="loadAdminCheques()">Load</button></div>
-              <div class="table-wrap"><table><thead><tr><th>PACCS</th><th>Customer</th><th>Cheque No.</th><th>Date</th><th>Amount</th><th>Status</th><th>Remarks</th><th>Action</th></tr></thead><tbody id="adminChequeTable"></tbody></table></div>
+              <div class="toolbar"><div class="field"><label>Status</label><select id="adminChequeStatus"><option value="Pending">Pending</option><option value="Collected">Collected</option></select></div><button class="btn btn-primary" onclick="loadAdminCheques()">Load</button></div>
+              <div class="table-wrap"><table><thead><tr><th>PACCS ID / Name</th><th>Customer</th><th>Cheque No.</th><th>Cheque Date</th><th>Amount</th><th>Collection Date</th><th>Status</th><th>Remarks</th><th>Action</th></tr></thead><tbody id="adminChequeTable"></tbody></table></div>
             </div>
           </section>
         </div>
@@ -275,7 +282,7 @@ th{background:#f8fafc;font-weight:800}.table-wrap{overflow:auto}
             <div class="dashboard-grid">
               <div class="kpi"><div class="label">Assigned PACCS</div><div id="empAssignedCount" class="value">0</div></div>
               <div class="kpi"><div class="label">Today's Calls</div><div id="empTodayCount" class="value">0</div></div>
-              <div class="kpi"><div class="label">Today's Limit</div><div class="value">2</div></div>
+              <div class="kpi"><div class="label">Daily Call Limit</div><div class="value" style="font-size:21px">No Limit</div></div>
               <div class="kpi"><div class="label">Day Status</div><div id="empDayStatus" class="value" style="font-size:21px">—</div></div>
               <div class="kpi"><div class="label">Pending Cheques</div><div id="empPendingChequeCount" class="value">0</div></div>
             </div>
@@ -284,10 +291,10 @@ th{background:#f8fafc;font-weight:800}.table-wrap{overflow:auto}
 
           <section id="empCallPage" class="page">
             <div class="card"><h2>New PACCS Call</h2>
-              <div class="notice">Maximum 2 PACCS calls per day. At or after <strong>10:30 AM</strong>, the call is treated as Half Day.</div>
+              <div class="notice">Search for an assigned PACCS before selecting it. At or after <strong>10:30 AM</strong>, the day is treated as Half Day.</div>
               <div class="grid-2">
-                <div class="field"><label>PACCS</label><select id="empPaccs"></select></div>
-                <div class="field"><label>Call Status</label><select id="empCallStatus"><option>Completed</option><option>Pending</option></select></div>
+                <div class="field"><label>Search PACCS by code or name</label><input id="empPaccsSearch" type="search" placeholder="Type PACCS code or name"><select id="empPaccs" class="hidden" disabled></select></div>
+                <div class="field"><label>Call Status</label><input id="empCallStatus" value="Open" readonly></div>
                 <div class="field"><label>Reason / Complaint</label><select id="empReason"><option>Customer complaint</option><option>Loan related</option><option>Collection related</option><option>Document issue</option><option>Account issue</option><option>Software/System issue</option><option>PACCS request</option><option>Other</option></select></div>
                 <div class="field"><label>Remarks</label><textarea id="empRemarks" placeholder="Enter remarks"></textarea></div>
               </div>
@@ -297,39 +304,54 @@ th{background:#f8fafc;font-weight:800}.table-wrap{overflow:auto}
           </section>
 
           <section id="empPaccsPage" class="page">
-            <div class="card"><div class="section-head"><h2>My Assigned PACCS</h2><button class="btn btn-light" onclick="loadEmployeeCheques()">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>PACCS Code</th><th>PACCS Name</th><th>Pending Cheques</th></tr></thead><tbody id="empAssignmentsTable"></tbody></table></div></div>
-            <div class="card"><h2>Cheque Pending in My PACCS</h2><div class="toolbar"><div class="field"><label>PACCS</label><select id="empChequePaccs"><option value="">All My PACCS</option></select></div><div class="field"><label>Status</label><select id="empChequeStatus"><option value="Pending">Pending</option><option value="">All</option><option value="Collected">Collected</option><option value="Cancelled">Cancelled</option></select></div><button class="btn btn-primary" onclick="loadEmployeeCheques()">Load</button></div><div class="table-wrap"><table><thead><tr><th>PACCS</th><th>Customer</th><th>Mobile</th><th>Cheque No.</th><th>Cheque Date</th><th>Amount</th><th>Status</th><th>Remarks</th></tr></thead><tbody id="empChequeTable"></tbody></table></div></div>
+            <div class="card"><div class="section-head"><h2>Cheque Collection — Pending PACCS</h2><button class="btn btn-light" onclick="loadEmployeeCheques()">Refresh</button></div><div class="notice">Pending items are shown by PACCS ID and name. Use Collect to enter cheque details and collection date.</div><div class="table-wrap"><table><thead><tr><th>PACCS ID</th><th>PACCS Name</th><th>Status</th><th>Action</th></tr></thead><tbody id="empChequeTable"></tbody></table></div></div>
           </section>
 
           <section id="empTodayPage" class="page">
-            <div class="card"><h2>Today's Calls</h2><div class="table-wrap"><table><thead><tr><th>Call ID</th><th>Time</th><th>PACCS</th><th>Reason</th><th>Status</th><th>Location</th></tr></thead><tbody id="empCallsTable"></tbody></table></div></div>
+            <div class="card"><h2>Today's Calls</h2><div class="table-wrap"><table><thead><tr><th>Call ID</th><th>Time</th><th>PACCS</th><th>Reason</th><th>Status</th><th>Location</th><th>Action</th></tr></thead><tbody id="empCallsTable"></tbody></table></div></div>
           </section>
-
-          <section id="empReportsPage" class="page">
-            <div class="card"><div class="section-head"><h2>My Reports</h2><div class="row-actions"><button class="btn btn-light" onclick="exportEmployeeReportExcel()">Excel</button><button class="btn btn-light" onclick="exportEmployeeReportPDF()">PDF</button></div></div>
-              <div class="toolbar"><div class="field"><label>From Date</label><input id="empFromDate" type="date"></div><div class="field"><label>To Date</label><input id="empToDate" type="date"></div><div class="field"><label>PACCS</label><select id="empReportPaccs"><option value="">All</option></select></div><button class="btn btn-primary" onclick="loadEmployeeReports()">Load Report</button></div>
-              <div class="notice">This report shows only your own call entries.</div><div class="table-wrap"><table><thead><tr><th>Call ID</th><th>Date/Time</th><th>PACCS</th><th>Reason</th><th>Status</th><th>Complaint</th></tr></thead><tbody id="empReportTable"></tbody></table></div>
+<section id="empReportsPage" class="page">
+            <div class="card"><div class="section-head"><h2>My Reports</h2><div class="row-actions" id="employeeReportExportButtons"><button class="btn btn-light" onclick="exportEmployeeReportExcel()">Excel</button><button class="btn btn-light" onclick="exportEmployeeReportPDF()">PDF</button></div></div>
+              <div class="toolbar"><div class="field"><label>Report Type</label><select id="empReportType" onchange="loadEmployeeReports()"><option value="calls">Call History</option><option value="pending">Cheque Collection Pending</option><option value="collected">Cheque Collection History</option></select></div><div class="field"><label>From Date</label><input id="empFromDate" type="date"></div><div class="field"><label>To Date</label><input id="empToDate" type="date"></div><div class="field"><label>PACCS</label><select id="empReportPaccs"><option value="">All</option></select></div><button class="btn btn-primary" onclick="loadEmployeeReports()">Load Report</button></div>
+              <div class="notice" id="employeeReportNotice">This report shows only your own call entries.</div><div class="table-wrap"><table><thead id="empReportHead"><tr><th>Call ID</th><th>Date/Time</th><th>PACCS</th><th>Reason</th><th>Status</th><th>Complaint</th></tr></thead><tbody id="empReportTable"></tbody></table></div>
             </div>
           </section>
+          <section id="empMyPaccsPage" class="page">
+            <div class="card"><div class="section-head"><h2>My Assigned PACCS</h2><button class="btn btn-light" onclick="loadEmployeeMyPaccs()">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>PACCS ID</th><th>PACCS Name</th></tr></thead><tbody id="empMyPaccsTable"></tbody></table></div></div>
+          </section>
           <section id="empProfilePage" class="page">
-            <div class="card"><h2>My Profile</h2><div class="grid-2">
-              <div class="field"><label>Employee ID</label><input id="profileEmployeeCode" readonly></div>
-              <div class="field"><label>Employee Name</label><input id="profileEmployeeName" readonly></div>
-              <div class="field"><label>Mobile</label><input id="profileMobile" readonly></div>
-              <div class="field"><label>Designation</label><input id="profileDesignation" readonly></div>
-              <div class="field"><label>Account Status</label><input id="profileActive" readonly></div>
-            </div></div>
+            <div class="card"><div class="section-head"><h2>My Employee ID Card</h2><div class="row-actions"><button type="button" class="btn btn-light" onclick="openEditModal('employeeSelfProfile',currentUser?.id)">✎ Edit</button><button type="button" class="btn btn-accent" onclick="downloadSalaryFromProfile()">₹ Salary Slip</button></div></div><div class="employee-id-card">
+              <div class="id-card-brand">ONWARD e TECHNOLOGIES</div>
+              <div class="id-card-main"><div class="id-card-avatar">👤</div><div><div class="id-card-name" id="idCardName">Employee Name</div><div class="id-card-role" id="idCardDesignation">Employee</div><div class="id-card-code">Employee ID: <strong id="idCardCode">—</strong></div></div></div>
+              <div class="id-card-full-details">
+                <div><small>Address</small><strong id="idCardAddress">—</strong></div><div><small>Designation</small><strong id="idCardDesignationDetail">—</strong></div>
+                <div><small>Date of Joining</small><strong id="idCardJoining">—</strong></div><div><small>Aadhaar Number</small><strong id="idCardAadhaar">—</strong></div>
+                <div><small>Mobile Number</small><strong id="idCardMobile">—</strong></div><div><small>Blood Group</small><strong id="idCardBloodGroup">—</strong></div>
+                <div><small>Email ID</small><strong id="idCardEmail">—</strong></div><div><small>Account Status</small><strong id="idCardStatus">—</strong></div>
+                <div><small>Email Verification</small><strong id="idCardEmailVerified">—</strong></div>
+              </div>
+            </div><div class="row-actions profile-shortcuts"><button class="btn btn-primary" onclick="showPage('empMyPaccsPage','My PACCS');loadEmployeeMyPaccs()">My PACCS</button><button class="btn btn-accent" onclick="showPage('empPaccsPage','Collection Pending');loadEmployeeCheques()">Collection Pending</button></div></div>
+          </section>
+          <section id="empLocationPage" class="page">
+            <div class="card"><h2>My Location</h2><div class="notice">Location permission must be allowed in your browser. Location is updated during your active login session.</div><p id="employeeLocationStatus">Location has not been updated yet.</p><button class="btn btn-accent" onclick="requestLocation(true)">Update My Location</button></div>
+          </section>
+          <section id="empSalaryPage" class="page">
+            <div class="card"><div class="section-head"><h2>My Salary Slips</h2><button class="btn btn-light" onclick="loadEmployeeSalary()">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>Salary Month</th><th>Working Days</th><th>Payable Days</th><th>Net Salary</th><th>Payment Date</th><th>Download</th></tr></thead><tbody id="employeeSalaryTable"></tbody></table></div></div>
           </section>
         </div>
 
-        <div class="footer-note">Call Tracker • Node.js + Express • PostgreSQL</div>
+        <div class="footer-note">Powered by Onward e Technologies</div>
       </main>
     </section>
   </div>
 </div>
 
 <script>
-function showPage(id,title){
+let previousPageId = "dashboardPage";
+function goBackPage(){const active=document.querySelector(".page.active");const target=(previousPageId&&document.getElementById(previousPageId))?previousPageId:(role==="employee"?"empHomePage":"dashboardPage");if(active&&active.id!==target)showPage(target,target.includes("emp")?"My Dashboard":"Dashboard",false);else showPage(role==="employee"?"empHomePage":"dashboardPage",role==="employee"?"My Dashboard":"Dashboard",false);}
+function showPage(id,title,track=true){
+  const activeNow=document.querySelector(".page.active");if(track&&activeNow&&activeNow.id!==id)previousPageId=activeNow.id;
+  const back=document.getElementById("pageBackButton");if(back)back.style.display=(id==="dashboardPage"||id==="empHomePage")?"none":"inline-flex";
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   const el=document.getElementById(id); if(el) el.classList.add("active");
   document.querySelectorAll(".menu-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
@@ -365,6 +387,10 @@ let employeeReports = [];
 function esc(v){
   return String(v ?? "").replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[s]));
 }
+function formatDate(v){ if(!v)return "—"; const raw=String(v); const datePart=raw.split("T")[0]; const m=datePart.match(/^(\d{4})-(\d{2})-(\d{2})$/); return m?`${m[3]}-${m[2]}-${m[1]}`:datePart; }
+function localToday(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function formatTime(v){ if(!v)return "—"; const d=new Date(v); return Number.isNaN(d.getTime())?String(v).split("T").pop().replace(/Z$/," "):d.toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hour12:true}); }
+function formatDateTime(v){return `${formatDate(v)} ${formatTime(v)}`.trim();}
 function showMsg(id, text, ok=false){
   const el=document.getElementById(id); el.textContent=text; el.className="msg "+(ok?"success":"error");
 }
@@ -477,12 +503,12 @@ async function addAssignment(){
 function renderAssignments(){
   document.getElementById("assignmentTable").innerHTML=state.assignments.map(a=>`<tr>
     <td>${esc(a.employee_code)} - ${esc(a.employee_name)}</td>
-    <td>${esc(a.paccs_code)} - ${esc(a.paccs_name)}</td><td>${new Date(a.created_at).toLocaleString()}</td>
+    <td>${esc(a.paccs_code)} - ${esc(a.paccs_name)}</td><td>${formatDateTime(a.created_at)}</td>
     <td><div class="row-actions"><button class="btn btn-light" onclick="openEditModal('assignment',${a.id})">Edit</button><button class="btn btn-danger" onclick="removeAssignment(${a.id})">Remove</button></div></td></tr>`).join("");
 }
 async function removeAssignment(id){
-  if(!confirm("Remove this PACCS assignment? Minimum 5 PACCS must remain."))return;
-  try{const data=await api("/api/admin/assignments/"+id,{method:"DELETE"});alert(data.message);loadAdmin();}catch(e){alert(e.message)}
+  if(!confirm("Remove this PACCS assignment? Existing call history will be preserved."))return;
+  try{const data=await api("/api/admin/assignments/"+id,{method:"DELETE"});await loadAdmin();alert(data.message);}catch(e){alert(e.message)}
 }
 function renderLive(rows){
   document.getElementById("liveList").innerHTML=rows.map(x=>{
@@ -494,26 +520,32 @@ function renderLive(rows){
 }
 async function loadCallReports(){
   try{
+    const type=document.getElementById("adminReportType")?.value||"calls";
     const q=new URLSearchParams();
     const f=document.getElementById("fromDate").value,t=document.getElementById("toDate").value,e=document.getElementById("reportEmployee").value,p=document.getElementById("reportPaccs").value;
-    if(f)q.set("from_date",f);if(t)q.set("to_date",t);if(e)q.set("employee_id",e);if(p)q.set("paccs_id",p);
-    const data=await api("/api/admin/call-reports?"+q.toString());
-    state.adminReports=data.data||[];
-    document.getElementById("reportTable").innerHTML=(data.data||[]).map(r=>`<tr>
-      <td>${esc(r.call_id)}</td><td>${esc(r.call_date)}<br>${r.call_time?new Date(r.call_time).toLocaleTimeString():""}</td>
-      <td>${esc(r.employee_code)} - ${esc(r.employee_name)}</td><td>${esc(r.paccs_code)} - ${esc(r.paccs_name)}</td>
-      <td>${esc(r.reason)}<br><small>${esc(r.remarks||"")}</small></td><td>${esc(r.call_status)}</td><td>${esc(r.complaint_status)}</td></tr>`).join("") || `<tr><td colspan="7">No calls found.</td></tr>`;
-    const re=document.getElementById("reportEmployee"),rp=document.getElementById("reportPaccs");
-    if(re.options.length===1) re.insertAdjacentHTML("beforeend",state.employees.map(e=>`<option value="${e.id}">${esc(e.employee_code)} - ${esc(e.employee_name)}</option>`).join(""));
-    if(rp.options.length===1) rp.insertAdjacentHTML("beforeend",state.paccs.map(p=>`<option value="${p.id}">${esc(p.paccs_code)} - ${esc(p.paccs_name)}</option>`).join(""));
+    if(f)q.set("from_date",f);if(t)q.set("to_date",t);if(e&&type==="calls")q.set("employee_id",e);if(p&&type==="calls")q.set("paccs_id",p);
+    const exportButtons=document.getElementById("adminReportExportButtons");
+    const notice=document.getElementById("adminReportNotice");
+    let endpoint="/api/admin/call-reports?"+q.toString();
+    if(type==="pending")endpoint="/api/admin/reports/cheque-pending";
+    if(type==="collected")endpoint="/api/admin/reports/cheque-collection?"+q.toString();
+    const data=await api(endpoint);state.adminReports=data.data||[];
+    const filterFields=[document.getElementById("reportEmployee").closest(".field"),document.getElementById("reportPaccs").closest(".field")];
+    filterFields.forEach(el=>el.classList.toggle("hidden",type!=="calls"));
+    exportButtons.classList.toggle("hidden",type==="pending");
+    if(type==="calls"){
+      notice.textContent="Call history for selected filters.";
+      document.getElementById("adminReportHead").innerHTML='<tr><th>Call ID</th><th>Date/Time</th><th>Employee</th><th>PACCS</th><th>Reason</th><th>Status</th><th>Complaint</th></tr>';
+      document.getElementById("reportTable").innerHTML=state.adminReports.map(r=>`<tr><td>${esc(r.call_id)}</td><td>${formatDate(r.call_date)}<br>${formatTime(r.call_time)}</td><td>${esc(r.employee_code)} - ${esc(r.employee_name)}</td><td>${esc(r.paccs_code)} - ${esc(r.paccs_name)}</td><td>${esc(r.reason)}<br><small>${esc(r.remarks||"")}</small></td><td>${esc(r.call_status)}</td><td>${esc(r.complaint_status)}</td></tr>`).join("")||'<tr><td colspan="7">No calls found.</td></tr>';
+      const re=document.getElementById("reportEmployee"),rp=document.getElementById("reportPaccs");
+      if(re.options.length===1) re.insertAdjacentHTML("beforeend",state.employees.map(e=>`<option value="${e.id}">${esc(e.employee_code)} - ${esc(e.employee_name)}</option>`).join(""));
+      if(rp.options.length===1) rp.insertAdjacentHTML("beforeend",state.paccs.map(p=>`<option value="${p.id}">${esc(p.paccs_code)} - ${esc(p.paccs_name)}</option>`).join(""));
+    }else{
+      notice.textContent=type==="pending"?"Pending cheque collection only.":"Collected cheque history.";
+      document.getElementById("adminReportHead").innerHTML='<tr><th>PACCS ID</th><th>PACCS Name</th><th>Customer</th><th>Cheque Number</th><th>Cheque Date</th><th>Amount</th><th>Collection Date</th><th>Status</th></tr>';
+      document.getElementById("reportTable").innerHTML=state.adminReports.map(r=>`<tr class="${r.status==="Pending"?"status-row-pending":"status-row-collected"}"><td>${esc(r.paccs_code)}</td><td>${esc(r.paccs_name)}</td><td>${esc(r.customer_name||"")}</td><td>${esc(r.cheque_number||"")}</td><td>${formatDate(r.cheque_date)}</td><td>₹${Number(r.pending_amount??r.collected_amount??r.cheque_amount??0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td>${formatDate(r.collection_date)}</td><td><span class="status ${r.status==="Pending"?"cheque-pending":"cheque-collected"}">${esc(r.status||"")}</span></td></tr>`).join("")||'<tr><td colspan="8">No cheque records found.</td></tr>';
+    }
   }catch(e){alert(e.message)}
-}
-function fillSalarySelect(){
-  document.getElementById("salaryEmployee").innerHTML=state.employees.filter(e=>e.active).map(e=>`<option value="${e.id}">${esc(e.employee_code)} - ${esc(e.employee_name)}</option>`).join("");
-}
-
-function salaryField(id) {
-  return Number(document.getElementById(id)?.value || 0);
 }
 function amountToWordsINR(value){
   value=Math.round(Number(value)||0);
@@ -616,6 +648,23 @@ async function saveSalary() {
     alert("Unable to save salary: " + e.message);
   }
 }
+function fillSalarySelect(){
+  const select = document.getElementById("salaryEmployee");
+  if (!select) return;
+  const previousValue = select.value;
+  const employees = (state.employees || []).filter(e => e.active !== false && e.active !== 0);
+  select.innerHTML = employees.map(e =>
+    `<option value="${Number(e.id)}">${esc(e.employee_code || "")} - ${esc(e.employee_name || "")}</option>`
+  ).join("");
+  if (!employees.length) {
+    select.innerHTML = '<option value="">No active employees available</option>';
+    return;
+  }
+  if (previousValue && employees.some(e => String(e.id) === previousValue)) {
+    select.value = previousValue;
+  }
+}
+
 function renderSalary(){
   document.getElementById("salaryTable").innerHTML=state.salary.map(s=>`<tr>
     <td>${esc(s.salary_month)}</td>
@@ -743,8 +792,8 @@ function getSalarySlipHTML(s) {
   </div>`;
 }
 
-function downloadSalarySlip(id) {
-  const s = state.salary.find(x => Number(x.id) === Number(id));
+function downloadSalarySlip(id, source = state.salary) {
+  const s = source.find(x => Number(x.id) === Number(id));
 
   if (!s) return alert("Salary record not found. Please reload the page.");
   if (!window.jspdf || !window.jspdf.jsPDF) {
@@ -905,30 +954,51 @@ async function loadEmployee(){
     document.getElementById("empTodayCount").textContent=employeeCalls.length;
     document.getElementById("empDayStatus").textContent=employeeCalls.length?getCurrentDayStatusHint(employeeCalls):"—";
     const p=document.getElementById("empPaccs");
-    p.innerHTML=employeeAssignments.map(a=>`<option value="${a.paccs_id}">${esc(a.paccs_code)} - ${esc(a.paccs_name)}</option>`).join("");
-    document.getElementById("empAssignmentsTable").innerHTML=employeeAssignments.map(a=>`<tr><td>${esc(a.paccs_code)}</td><td>${esc(a.paccs_name)}</td><td>${Number(a.pending_cheque_count||0)}</td></tr>`).join("");
+    p.innerHTML='<option value="">Type in search box first</option>';p.value="";p.disabled=true;p.classList.add("hidden");
     document.getElementById("empCallsTable").innerHTML=employeeCalls.map(c=>{
       const loc=(c.latitude!=null&&c.longitude!=null)?`<a target="_blank" href="https://www.google.com/maps?q=${c.latitude},${c.longitude}">Map</a>`:"—";
-      return `<tr><td>${esc(c.call_id)}</td><td>${new Date(c.call_time).toLocaleTimeString()}</td><td>${esc(c.paccs_code)} - ${esc(c.paccs_name)}</td><td>${esc(c.reason)}</td><td>${esc(c.call_status)}</td><td>${loc}</td></tr>`;
-    }).join("") || `<tr><td colspan="6">No calls today.</td></tr>`;
-    document.getElementById("saveCallButton").disabled=employeeCalls.length>=2;
+      const closed=String(c.complaint_status||"").toLowerCase()==="closed"||String(c.call_status||"").toLowerCase()==="completed";
+      const statusLabel=closed?"Completed":"Pending";
+      const closeAction=closed?'<span class="status cheque-collected">Completed</span>':`<button class="btn btn-accent" onclick="closeEmployeeCall(${Number(c.id)})">Open</button>`;
+      return `<tr><td>${esc(c.call_id)}</td><td>${formatTime(c.call_time)}</td><td>${esc(c.paccs_code)} - ${esc(c.paccs_name)}</td><td>${esc(c.reason)}</td><td><span class="status ${closed?"cheque-collected":"cheque-pending"}">${statusLabel}</span></td><td>${loc}</td><td>${closeAction}</td></tr>`;
+    }).join("") || `<tr><td colspan="7">No calls today.</td></tr>`;
+    document.getElementById("saveCallButton").disabled=false;
     requestLocation();
+    loadEmployeeCheques();
   }catch(e){showMsg("empMsg",e.message,false)}
 }
+document.getElementById("empPaccsSearch")?.addEventListener("input", event => {
+  const term=event.target.value.trim().toLowerCase();
+  const select=document.getElementById("empPaccs");
+  if(!term){select.innerHTML='<option value="">Type in search box first</option>';select.value="";select.disabled=true;select.classList.add("hidden");return;}
+  const matches=employeeAssignments.filter(a=>String(a.paccs_code||"").toLowerCase().includes(term)||String(a.paccs_name||"").toLowerCase().includes(term));
+  select.innerHTML=matches.length?'<option value="">Select PACCS</option>'+matches.map(a=>`<option value="${a.paccs_id}">${esc(a.paccs_code)} - ${esc(a.paccs_name)}</option>`).join(""):'<option value="">No matching PACCS</option>';
+  select.disabled=!matches.length;select.classList.remove("hidden");
+});
+async function closeEmployeeCall(id){
+  const solution=prompt("Enter the solution / work completed for this call:");
+  if(solution===null)return;
+  if(!solution.trim())return alert("Please enter the solution before closing the call.");
+  try{const d=await api(`/api/employee/calls/${id}/close`,{method:"PATCH",body:JSON.stringify({solution:solution.trim()})});showMsg("empMsg",d.message,true);await loadEmployee();}
+  catch(e){showMsg("empMsg",e.message,false)}
+}
+
 function getCurrentDayStatusHint(calls){
   const late=calls.some(c=>{const d=new Date(c.call_time);return d.getHours()>10||(d.getHours()===10&&d.getMinutes()>=30)});
   return late?"Half Day":"Full Day";
 }
 async function saveEmployeeCall(){
   hideMsg("empMsg");
-  if(employeeCalls.length>=2) return showMsg("empMsg","Maximum 2 PACCS calls allowed per day.");
-  let loc={latitude:null,longitude:null};
+  const selectedPaccs=document.getElementById("empPaccs").value;
+  if(!selectedPaccs) return showMsg("empMsg","Please search and select a PACCS first.");
+  let loc;
   try{
     loc=await getLocation();
-  }catch(e){}
+    await api("/api/employee/location",{method:"POST",body:JSON.stringify(loc)});
+  }catch(e){return showMsg("empMsg","GPS location is required. Allow location access and try again.",false)}
   try{
     const body={
-      paccs_id:Number(document.getElementById("empPaccs").value),
+      paccs_id:Number(selectedPaccs),
       reason:document.getElementById("empReason").value,
       remarks:document.getElementById("empRemarks").value.trim(),
       call_status:document.getElementById("empCallStatus").value,
@@ -949,12 +1019,21 @@ function getLocation(){
     );
   });
 }
+let employeeSalaryRecords=[];
+async function loadEmployeeSalary(){
+  try{const d=await api("/api/employee/salary");employeeSalaryRecords=d.data||[];
+    document.getElementById("employeeSalaryTable").innerHTML=employeeSalaryRecords.map(s=>`<tr><td>${esc(s.salary_month)}</td><td>${Number(s.working_days||0)}</td><td>${Number(s.payable_days||0).toFixed(1)}</td><td>₹${Number(s.net_salary||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td>${formatDate(s.payment_date)}</td><td><button class="btn btn-accent" onclick="downloadSalarySlip(${Number(s.id)},employeeSalaryRecords)">Download PDF</button></td></tr>`).join("")||'<tr><td colspan="6">No salary slips available.</td></tr>';
+  }catch(e){alert("Salary slip API error: "+e.message+". Stop the server with Ctrl+C and restart using node src\\server.js.")}
+}
+
 async function requestLocation(){
   if(role!=="employee")return;
   try{
     const loc=await getLocation();
     await api("/api/employee/location",{method:"POST",body:JSON.stringify(loc)});
-  }catch(e){}
+    const status=document.getElementById("employeeLocationStatus");if(status)status.textContent=`Location updated: ${Number(loc.latitude).toFixed(6)}, ${Number(loc.longitude).toFixed(6)} • ${new Date().toLocaleTimeString()}`;
+    if(arguments.length && arguments[0]===true)showMsg("empMsg","Location updated successfully.",true);
+  }catch(e){const status=document.getElementById("employeeLocationStatus");if(status)status.textContent="Location unavailable. Please allow location permission and try again.";if(arguments.length && arguments[0]===true)showMsg("empMsg",e.message||"Location update failed",false)}
 }
 
 function fillChequePaccs(){
@@ -962,13 +1041,14 @@ function fillChequePaccs(){
   if(!el)return;
   el.innerHTML=state.paccs.filter(p=>p.active).map(p=>`<option value="${p.id}">${esc(p.paccs_code)} - ${esc(p.paccs_name)}</option>`).join("");
 }
+async function generateQuarterlyCheques(){if(!confirm("Create four quarterly pending records of ₹8,496 each for every active PACCS for the current financial year?"))return;try{const d=await api("/api/admin/cheque-pending/generate-quarterly",{method:"POST",body:JSON.stringify({})});alert(d.message||"Quarterly pending records generated");await loadAdminCheques();await loadAdmin()}catch(e){alert(e.message)}}
 async function loadAdminCheques(showErrors=true){
   try{
     const status=document.getElementById("adminChequeStatus")?.value||"Pending";
     const q=new URLSearchParams();if(status)q.set("status",status);
     const data=await api("/api/admin/cheque-pending?"+q.toString());state.adminCheques=data.data||[];
-    document.getElementById("adminChequeCount").textContent=state.adminCheques.filter(x=>x.status==="Pending").length+" Pending";
-    document.getElementById("adminChequeTable").innerHTML=state.adminCheques.map(c=>`<tr><td>${esc(c.paccs_code)} - ${esc(c.paccs_name)}</td><td><b>${esc(c.customer_name)}</b><br>${esc(c.customer_mobile||"")}</td><td>${esc(c.cheque_number||"")}</td><td>${esc(c.cheque_date||"")}</td><td>₹${Number(c.amount||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td>${esc(c.status)}</td><td>${esc(c.remarks||"")}</td><td>${c.status==="Pending"?`<button class="btn btn-accent" onclick="updateChequeStatus(${c.id},'Collected')">Collected</button> <button class="btn btn-danger" onclick="updateChequeStatus(${c.id},'Cancelled')">Cancel</button>`:`<button class="btn btn-danger" onclick="deleteCheque(${c.id})">Delete</button>`}</td></tr>`).join("")||'<tr><td colspan="8">No cheque records found.</td></tr>';
+    document.getElementById("adminChequeCount").textContent=state.adminCheques.length+(status==="Collected"?" Collected":" Pending");
+    document.getElementById("adminChequeTable").innerHTML=state.adminCheques.map(c=>`<tr class="status-row-${String(c.status||"").toLowerCase()}"><td>${esc(c.paccs_code)}<br><strong>${esc(c.paccs_name)}</strong></td><td><b>${esc(c.customer_name)}</b><br>${esc(c.customer_mobile||"")}</td><td>${esc(c.cheque_number||"")}</td><td>${formatDate(c.cheque_date)}</td><td>₹${Number(c.status==="Collected"?(c.collected_amount??c.amount):(c.amount||0)).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td>${formatDate(c.collection_date)}</td><td><span class="status ${c.status==="Pending"?"cheque-pending":c.status==="Collected"?"cheque-collected":"cheque-cancelled"}">${esc(c.status)}</span></td><td>${esc(c.remarks||"")}</td><td><div class="row-actions">${c.status==="Pending"?`<button class="btn btn-accent" onclick="openEditModal('adminCollectCheque',${c.id})">Collect</button>`:""}<button class="btn btn-light" onclick="openEditModal('cheque',${c.id})">Edit</button><button class="btn btn-danger" onclick="deleteCheque(${c.id})">Remove</button></div></td></tr>`).join("")||'<tr><td colspan="9">No cheque records found.</td></tr>';
   }catch(e){if(showErrors)alert(e.message)}
 }
 async function saveChequePending(){
@@ -980,24 +1060,42 @@ async function saveChequePending(){
     await loadAdminCheques();await loadAdmin();
   }catch(e){alert(e.message)}
 }
-async function updateChequeStatus(id,status){if(!confirm("Change status to "+status+"?"))return;try{const d=await api("/api/admin/cheque-pending/"+id,{method:"PATCH",body:JSON.stringify({status})});alert(d.message);await loadAdminCheques();await loadAdmin()}catch(e){alert(e.message)}}
+async function updateChequeStatus(id,status){if(status==="Collected")return openEditModal("adminCollectCheque",id);if(!confirm("Change status to "+status+"?"))return;try{const d=await api("/api/admin/cheque-pending/"+id,{method:"PATCH",body:JSON.stringify({status})});alert(d.message);await loadAdminCheques();await loadAdmin()}catch(e){alert(e.message)}}
 async function deleteCheque(id){if(!confirm("Delete this cheque record?"))return;try{const d=await api("/api/admin/cheque-pending/"+id,{method:"DELETE"});alert(d.message);await loadAdminCheques();await loadAdmin()}catch(e){alert(e.message)}}
 async function loadEmployeeCheques(){
   try{
-    const q=new URLSearchParams(),p=document.getElementById("empChequePaccs")?.value||"",s=document.getElementById("empChequeStatus")?.value||"Pending";if(p)q.set("paccs_id",p);if(s)q.set("status",s);
-    const d=await api("/api/employee/cheque-pending?"+q.toString());employeeCheques=d.data||[];
-    document.getElementById("empPendingChequeCount").textContent=employeeCheques.filter(x=>x.status==="Pending").length;
-    document.getElementById("empChequePaccs").innerHTML='<option value="">All My PACCS</option>'+employeeAssignments.map(a=>`<option value="${a.paccs_id}">${esc(a.paccs_code)} - ${esc(a.paccs_name)}</option>`).join("");document.getElementById("empChequePaccs").value=p;
-    document.getElementById("empChequeTable").innerHTML=employeeCheques.map(c=>`<tr><td>${esc(c.paccs_code)}</td><td>${esc(c.customer_name)}</td><td>${esc(c.customer_mobile||"")}</td><td>${esc(c.cheque_number||"")}</td><td>${esc(c.cheque_date||"")}</td><td>₹${Number(c.amount||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td>${esc(c.status)}</td><td>${esc(c.remarks||"")}</td></tr>`).join("")||'<tr><td colspan="8">No cheque records found for your assigned PACCS.</td></tr>';
+    const d=await api("/api/employee/cheque-pending?status=Pending");employeeCheques=d.data||[];
+    document.getElementById("empPendingChequeCount").textContent=employeeCheques.length;
+    document.getElementById("empChequeTable").innerHTML=employeeCheques.map(c=>`<tr class="status-row-pending"><td>${esc(c.paccs_code)}</td><td>${esc(c.paccs_name)}</td><td><span class="status cheque-pending">Pending</span></td><td><button class="btn btn-accent" onclick="openEditModal('collectCheque',${Number(c.id)})">Collect</button></td></tr>`).join("")||'<tr><td colspan="4">No pending entries are available. Admin must add cheque pending records under Admin → Cheque Pending.</td></tr>';
   }catch(e){showMsg("empMsg",e.message,false)}
 }
-async function loadEmployeeProfile(){try{const d=await api("/api/employee/me"),e=d.employee;document.getElementById("profileEmployeeCode").value=e.employee_code||"";document.getElementById("profileEmployeeName").value=e.employee_name||"";document.getElementById("profileMobile").value=e.mobile||"";document.getElementById("profileDesignation").value=e.designation||"";document.getElementById("profileActive").value=e.active?"Active":"Inactive"}catch(e){alert(e.message)}}
+async function loadEmployeeProfile(){try{const d=await api("/api/employee/me"),e=d.employee;currentUser=e;const cardFields={idCardName:e.employee_name,idCardDesignation:e.designation||"Employee",idCardDesignationDetail:e.designation||"Employee",idCardCode:e.employee_code,idCardAddress:e.address||e.employee_address,idCardMobile:e.mobile,idCardAadhaar:e.aadhaar_number,idCardBloodGroup:e.blood_group,idCardJoining:formatDate(e.date_of_joining),idCardEmail:e.email,idCardEmailVerified:e.email_verified_at?"Verified":"Not verified",idCardStatus:e.active?"Active":"Inactive"};for(const [id,value] of Object.entries(cardFields)){const el=document.getElementById(id);if(el)el.textContent=(value===null||value===undefined||value==="")?"—":value}}catch(e){alert(e.message)}}
+async function downloadSalaryFromProfile(){const month=prompt("Enter salary month as YYYY-MM (example: 2026-10):");if(!month)return;if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))return alert("Enter month in YYYY-MM format.");try{const d=await api("/api/employee/salary?month="+encodeURIComponent(month));const rows=d.data||d.salary||[];const found=rows.find(r=>String(r.salary_month||r.month||"").slice(0,7)===month);if(!found)return alert("Salary slip not found for "+month);const html=`<!doctype html><html><head><meta charset="utf-8"><title>Salary Slip</title><style>body{font-family:Arial;padding:28px;color:#222}h2{text-align:center}table{width:100%;border-collapse:collapse}td,th{border:1px solid #aaa;padding:10px;text-align:left}</style></head><body><h2>ONWARD e TECHNOLOGIES</h2><h3>Salary Slip — ${esc(month)}</h3><table><tr><th>Employee</th><td>${esc(currentUser?.employee_name||"")}</td></tr><tr><th>Employee ID</th><td>${esc(currentUser?.employee_code||"")}</td></tr><tr><th>Designation</th><td>${esc(currentUser?.designation||"")}</td></tr><tr><th>Net Salary</th><td>₹${Number(found.net_salary||found.net_pay||0).toLocaleString("en-IN",{minimumFractionDigits:2})}</td></tr><tr><th>Payment Date</th><td>${formatDate(found.payment_date)}</td></tr></table><p>Powered by Onward e Technologies</p><script>window.onload=()=>window.print()<\/script></body></html>`;const blob=new Blob([html],{type:"text/html"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`Salary_Slip_${month}.html`;a.click();URL.revokeObjectURL(url)}catch(e){alert(e.message)}}
+async function loadEmployeeMyPaccs(){try{const d=await api("/api/employee/assignments");const rows=d.assignments||[];document.getElementById("empMyPaccsTable").innerHTML=rows.map(a=>`<tr><td>${esc(a.paccs_code)}</td><td>${esc(a.paccs_name)}</td></tr>`).join("")||'<tr><td colspan="2">No PACCS assigned. Please contact the administrator.</td></tr>'}catch(e){alert(e.message)}}
 async function loadEmployeeReports(){
   try{
-    const q=new URLSearchParams(),f=document.getElementById("empFromDate")?.value||"",t=document.getElementById("empToDate")?.value||"",p=document.getElementById("empReportPaccs")?.value||"";if(f)q.set("from_date",f);if(t)q.set("to_date",t);if(p)q.set("paccs_id",p);
-    const d=await api("/api/employee/reports?"+q.toString());employeeReports=d.data||[];
-    const sel=document.getElementById("empReportPaccs"),keep=p;sel.innerHTML='<option value="">All</option>'+employeeAssignments.map(a=>`<option value="${a.paccs_id}">${esc(a.paccs_code)} - ${esc(a.paccs_name)}</option>`).join("");sel.value=keep;
-    document.getElementById("empReportTable").innerHTML=employeeReports.map(r=>`<tr><td>${esc(r.call_id)}</td><td>${esc(r.call_date)}<br>${r.call_time?new Date(r.call_time).toLocaleTimeString():""}</td><td>${esc(r.paccs_code)} - ${esc(r.paccs_name)}</td><td>${esc(r.reason)}<br><small>${esc(r.remarks||"")}</small></td><td>${esc(r.call_status)}</td><td>${esc(r.complaint_status)}</td></tr>`).join("")||'<tr><td colspan="6">No reports found.</td></tr>';
+    const type=document.getElementById("empReportType")?.value||"calls";
+    const reportPaccsSelect=document.getElementById("empReportPaccs");
+    const previousPaccs=reportPaccsSelect?.value||"";
+    if(reportPaccsSelect){reportPaccsSelect.innerHTML='<option value="">All</option>'+employeeAssignments.map(a=>`<option value="${a.paccs_id}">${esc(a.paccs_code)} - ${esc(a.paccs_name)}</option>`).join("");reportPaccsSelect.value=previousPaccs;}
+    const q=new URLSearchParams(),f=document.getElementById("empFromDate")?.value||"",t=document.getElementById("empToDate")?.value||"",p=reportPaccsSelect?.value||"";
+    if(f)q.set("from_date",f);if(t)q.set("to_date",t);if(p)q.set("paccs_id",p);
+    const exportButtons=document.getElementById("employeeReportExportButtons");
+    const notice=document.getElementById("employeeReportNotice");
+    let endpoint="/api/employee/reports?"+q.toString();
+    if(type==="pending")endpoint="/api/employee/reports/cheque-pending?"+q.toString();
+    if(type==="collected")endpoint="/api/employee/reports/cheque-collection?"+q.toString();
+    const d=await api(endpoint);employeeReports=d.data||[];
+    if(type==="calls"){
+      exportButtons.classList.remove("hidden");notice.textContent="This report shows only your own call entries.";
+      document.getElementById("empReportHead").innerHTML='<tr><th>Call ID</th><th>Date/Time</th><th>PACCS</th><th>Reason</th><th>Status</th><th>Complaint</th></tr>';
+      document.getElementById("empReportTable").innerHTML=employeeReports.map(r=>`<tr><td>${esc(r.call_id)}</td><td>${formatDate(r.call_date)}<br>${formatTime(r.call_time)}</td><td>${esc(r.paccs_code)} - ${esc(r.paccs_name)}</td><td>${esc(r.reason)}<br><small>${esc(r.remarks||"")}</small></td><td>${esc(r.call_status)}</td><td>${esc(r.complaint_status)}</td></tr>`).join("")||'<tr><td colspan="6">No call history found.</td></tr>';
+    } else {
+      exportButtons.classList.toggle("hidden",type==="pending");
+      notice.textContent=type==="pending"?"Pending cheque collection records for your assigned PACCS.":"Cheque collection history for your assigned PACCS.";
+      document.getElementById("empReportHead").innerHTML='<tr><th>PACCS ID</th><th>PACCS Name</th><th>Customer</th><th>Cheque No.</th><th>Cheque Date</th><th>Amount</th><th>Collection Date</th><th>Status</th></tr>';
+      document.getElementById("empReportTable").innerHTML=employeeReports.map(r=>`<tr class="${r.status==="Pending"?"status-row-pending":"status-row-collected"}"><td>${esc(r.paccs_code)}</td><td>${esc(r.paccs_name)}</td><td>${esc(r.customer_name||"")}</td><td>${esc(r.cheque_number||"")}</td><td>${formatDate(r.cheque_date)}</td><td>₹${Number(r.collected_amount??r.pending_amount??r.cheque_amount??r.amount??0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td>${formatDate(r.collection_date)}</td><td><span class="status ${r.status==="Pending"?"cheque-pending":"cheque-collected"}">${esc(r.status||"")}</span></td></tr>`).join("")||'<tr><td colspan="8">No cheque records found.</td></tr>';
+    }
   }catch(e){alert(e.message)}
 }
 function downloadExcel(filename,sheetName,rows){if(typeof XLSX==="undefined")return alert("Excel library did not load. Check internet connection.");const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,sheetName);XLSX.writeFile(wb,filename)}
@@ -1033,10 +1131,10 @@ function downloadPDF(filename, title, headers, rows) {
 
     doc.save(filename);
 }
-function exportAdminReportExcel(){downloadExcel("Call_Reports.xlsx","Call Reports",[["Call ID","Date","Time","Employee ID","Employee","PACCS ID","PACCS","Reason","Remarks","Status","Complaint Status"],...state.adminReports.map(r=>[r.call_id,r.call_date,r.call_time?new Date(r.call_time).toLocaleTimeString():"",r.employee_code,r.employee_name,r.paccs_code,r.paccs_name,r.reason,r.remarks||"",r.call_status,r.complaint_status])])}
-function exportAdminReportPDF(){downloadPDF("Call_Reports.pdf","Call Tracker - Call Reports",["Call ID","Date","Time","Employee","PACCS","Reason","Status","Complaint"],state.adminReports.map(r=>[r.call_id,r.call_date,r.call_time?new Date(r.call_time).toLocaleTimeString():"",`${r.employee_code} - ${r.employee_name}`,`${r.paccs_code} - ${r.paccs_name}`,r.reason,r.call_status,r.complaint_status]))}
-function exportEmployeeReportExcel(){downloadExcel("My_Call_Reports.xlsx","My Reports",[["Call ID","Date","Time","PACCS ID","PACCS","Reason","Remarks","Status","Complaint Status"],...employeeReports.map(r=>[r.call_id,r.call_date,r.call_time?new Date(r.call_time).toLocaleTimeString():"",r.paccs_code,r.paccs_name,r.reason,r.remarks||"",r.call_status,r.complaint_status])])}
-function exportEmployeeReportPDF(){downloadPDF("My_Call_Reports.pdf","Call Tracker - My Reports",["Call ID","Date","Time","PACCS","Reason","Remarks","Status","Complaint"],employeeReports.map(r=>[r.call_id,r.call_date,r.call_time?new Date(r.call_time).toLocaleTimeString():"",`${r.paccs_code} - ${r.paccs_name}`,r.reason,r.remarks||"",r.call_status,r.complaint_status]))}
+function exportAdminReportExcel(){const type=document.getElementById("adminReportType")?.value||"calls";if(type==="pending")return alert("Excel export is available for Call History and Cheque Collection History only.");if(type==="collected")return downloadExcel("Cheque_Collection_History.xlsx","Cheque Collection",[["PACCS ID","PACCS Name","Customer","Cheque Number","Cheque Date","Amount","Collection Date","Status"],...state.adminReports.map(r=>[r.paccs_code,r.paccs_name,r.customer_name,r.cheque_number,formatDate(r.cheque_date),r.collected_amount??r.cheque_amount,formatDate(r.collection_date),r.status])]);downloadExcel("Call_Reports.xlsx","Call History",[["Call ID","Date","Time","Employee ID","Employee","PACCS ID","PACCS","Reason","Remarks","Status","Complaint Status"],...state.adminReports.map(r=>[r.call_id,formatDate(r.call_date),formatTime(r.call_time),r.employee_code,r.employee_name,r.paccs_code,r.paccs_name,r.reason,r.remarks||"",r.call_status,r.complaint_status])])}
+function exportAdminReportPDF(){const type=document.getElementById("adminReportType")?.value||"calls";if(type==="pending")return alert("PDF export is available for Call History and Cheque Collection History only.");if(type==="collected")return downloadPDF("Cheque_Collection_History.pdf","Cheque Collection History",["PACCS ID","PACCS Name","Customer","Cheque Number","Cheque Date","Amount","Collection Date","Status"],state.adminReports.map(r=>[r.paccs_code,r.paccs_name,r.customer_name||"",r.cheque_number||"",formatDate(r.cheque_date),r.collected_amount??r.cheque_amount,formatDate(r.collection_date),r.status]));downloadPDF("Call_Reports.pdf","Call Tracker - Call History",["Call ID","Date","Time","Employee","PACCS","Reason","Status","Complaint"],state.adminReports.map(r=>[r.call_id,formatDate(r.call_date),formatTime(r.call_time),`${r.employee_code} - ${r.employee_name}`,`${r.paccs_code} - ${r.paccs_name}`,r.reason,r.call_status,r.complaint_status]))}
+function exportEmployeeReportExcel(){const type=document.getElementById("empReportType")?.value||"calls";if(type==="pending")return alert("Excel export is available for Call History and Cheque Collection History only.");if(type==="collected")return downloadExcel("My_Cheque_Collection_History.xlsx","Cheque Collection",[["PACCS ID","PACCS Name","Customer","Cheque No.","Cheque Date","Amount","Collection Date","Status"],...employeeReports.map(r=>[r.paccs_code,r.paccs_name,r.customer_name,r.cheque_number,formatDate(r.cheque_date),r.collected_amount??r.amount,formatDate(r.collection_date),r.status])]);downloadExcel("My_Call_Reports.xlsx","Call History",[["Call ID","Date","Time","PACCS ID","PACCS","Reason","Remarks","Status","Complaint Status"],...employeeReports.map(r=>[r.call_id,formatDate(r.call_date),formatTime(r.call_time),r.paccs_code,r.paccs_name,r.reason,r.remarks||"",r.call_status,r.complaint_status])])}
+function exportEmployeeReportPDF(){const type=document.getElementById("empReportType")?.value||"calls";if(type==="pending")return alert("PDF export is available for Call History and Cheque Collection History only.");if(type==="collected")return downloadPDF("My_Cheque_Collection_History.pdf","Cheque Collection History",["PACCS ID","PACCS Name","Customer","Cheque No.","Cheque Date","Amount","Collection Date","Status"],employeeReports.map(r=>[r.paccs_code,r.paccs_name,r.customer_name||"",r.cheque_number||"",formatDate(r.cheque_date),r.collected_amount??r.amount,formatDate(r.collection_date),r.status]));downloadPDF("My_Call_Reports.pdf","Call Tracker - Call History",["Call ID","Date","Time","PACCS","Reason","Remarks","Status","Complaint"],employeeReports.map(r=>[r.call_id,formatDate(r.call_date),formatTime(r.call_time),`${r.paccs_code} - ${r.paccs_name}`,r.reason,r.remarks||"",r.call_status,r.complaint_status]))}
 
 if(token && role && currentUser) openApp();
 
@@ -1072,6 +1170,21 @@ function openEditModal(type,id){
     fields+=modalField("Bank Account Number","bank_account_number",record.bank_account_number||"","text");
     fields+=modalField("IFSC Code","ifsc_code",record.ifsc_code||"","text");
     fields+=modalField("Account Status","active",record.active,"active",true);
+  }else if(type==="employeeSelfProfile"){
+    record=currentUser;title="Edit My Profile";
+    if(!record)return alert("Please reload your profile and try again.");
+    fields+=`<div class="field"><label>Employee ID</label><input value="${esc(record.employee_code||"")}" readonly></div><div class="field"><label>Employee Name</label><input value="${esc(record.employee_name||"")}" readonly></div>`;
+    fields+=modalField("Mobile","mobile",record.mobile||"","text");
+    fields+=modalField("Designation","designation",record.designation||"","text");
+    fields+=modalField("Aadhaar Number","aadhaar_number",record.aadhaar_number||"","text");
+    fields+=modalField("PAN Number","pan_number",record.pan_number||"","text");
+    fields+=modalField("UAN Number","uan_number",record.uan_number||"","text");
+    fields+=modalField("Date of Joining","date_of_joining",record.date_of_joining?String(record.date_of_joining).slice(0,10):"","date");
+    fields+=modalField("Bank Name","bank_name",record.bank_name||"","text");
+    fields+=modalField("Bank Account Number","bank_account_number",record.bank_account_number||"","text");
+    fields+=modalField("IFSC Code","ifsc_code",record.ifsc_code||"","text");
+    fields+=modalField("Email","email",record.email||"","email");
+    fields+=`<div class="small-note">Employee ID, name, salary and account status can only be changed by the administrator.</div>`;
   }else if(type==="paccs"){
     record=state.paccs.find(x=>Number(x.id)===Number(id)); title="Edit PACCS";
     if(!record)return alert("PACCS record not found");
@@ -1083,7 +1196,30 @@ function openEditModal(type,id){
     if(!record)return alert("Assignment not found");
     fields+=`<div class="field"><label>Employee</label><input value="${esc(record.employee_code)} - ${esc(record.employee_name)}" readonly></div>`;
     fields+=modalField("Replace Assigned PACCS","paccs_id",record.paccs_id,"paccsSelect",true);
-    fields+=`<div class="small-note">Employee remains the same. Only the assigned PACCS is changed; the 5–25 assignment rule remains.</div>`;
+    fields+=`<div class="small-note">Employee remains the same. Only the assigned PACCS is changed.</div>`;
+  }else if(type==="cheque"){
+    record=state.adminCheques.find(x=>Number(x.id)===Number(id)); title="Edit Cheque Record";
+    if(!record)return alert("Cheque record not found. Refresh the list and try again.");
+    fields+=modalField("PACCS","paccs_id",record.paccs_id,"paccsSelect",true);
+    fields+=modalField("Customer Name","customer_name",record.customer_name||"","text",true);
+    fields+=modalField("Customer Mobile","customer_mobile",record.customer_mobile||"","text");
+    fields+=modalField("Cheque Number","cheque_number",record.cheque_number||"","text");
+    fields+=modalField("Cheque Date","cheque_date",record.cheque_date?String(record.cheque_date).slice(0,10):"","date");
+    fields+=modalField("Amount","amount",record.amount||0,"number",true);
+    fields+=modalField("Collected Amount","collected_amount",record.collected_amount??"","number");
+    fields+=modalField("Collection Date","collection_date",record.collection_date?String(record.collection_date).slice(0,10):"","date");
+    fields+=`<div class="field"><label>Remarks</label><input name="remarks" value="${esc(record.remarks||"")}"></div>`;
+  }else if(type==="adminCollectCheque"||type==="collectCheque"){
+    const source=type==="adminCollectCheque"?state.adminCheques:employeeCheques;
+    record=source.find(x=>Number(x.id)===Number(id));title="Record Cheque Collection";
+    if(!record)return alert("Cheque record not found. Refresh and try again.");
+    fields+=`<div class="field"><label>PACCS</label><input value="${esc(record.paccs_code)} - ${esc(record.paccs_name)}" readonly></div>`;
+    fields+=`<div class="field"><label>Customer</label><input value="${esc(record.customer_name||"")}" readonly></div>`;
+    fields+=modalField("Cheque Number","cheque_number",record.cheque_number||"","text",true);
+    fields+=modalField("Cheque Date","cheque_date",record.cheque_date?String(record.cheque_date).slice(0,10):"","date",true);
+    fields+=modalField("Collected Amount","collected_amount",record.collected_amount??record.amount??0,"number",true);
+    fields+=modalField("Collection Date","collection_date",localToday(),"date",true);
+    fields+=`<div class="field"><label>Remarks</label><input name="remarks" value="${esc(record.remarks||"")}"></div>`;
   }else{return;}
   editContext={type,id:Number(id)};
   document.getElementById("editModalTitle").textContent=title;
@@ -1101,12 +1237,22 @@ async function saveEditRecord(event){
   if("allowance" in data)data.allowance=Number(data.allowance||0);
   if("paccs_id" in data)data.paccs_id=Number(data.paccs_id);
   const {type,id}=editContext;
-  const url=type==="employee"?`/api/admin/employees/${id}`:type==="paccs"?`/api/admin/paccs/${id}`:`/api/admin/assignments/${id}`;
+  let url,method="PUT";
+  if(type==="employee")url=`/api/admin/employees/${id}`;
+  else if(type==="employeeSelfProfile"){url="/api/employee/me";method="PATCH";}
+  else if(type==="paccs")url=`/api/admin/paccs/${id}`;
+  else if(type==="assignment")url=`/api/admin/assignments/${id}`;
+  else if(type==="cheque")url=`/api/admin/cheque-pending/${id}`;
+  else if(type==="adminCollectCheque"){url=`/api/admin/cheque-pending/${id}`;method="PATCH";data.status="Collected";data.collected_amount=Number(data.collected_amount);}
+  else if(type==="collectCheque"){url=`/api/employee/cheque-pending/${id}/collect`;method="PATCH";data.collected_amount=Number(data.collected_amount);}
+  else return;
   try{
-    const result=await api(url,{method:"PUT",body:JSON.stringify(data)});
-    alert(result.message||"Updated successfully");
-    closeEditModal();
-    await loadAdmin();
+    const result=await api(url,{method,body:JSON.stringify(data)});
+    alert(result.message||"Updated successfully");closeEditModal();
+    if(type==="cheque"||type==="adminCollectCheque"){await loadAdminCheques();await loadAdmin();}
+    else if(type==="collectCheque"){await loadEmployeeCheques();await loadEmployeeReports();}
+    else if(type==="employeeSelfProfile"){await loadEmployeeProfile();}
+    else await loadAdmin();
   }catch(error){alert(error.message);}
 }
 document.addEventListener("keydown",event=>{if(event.key==="Escape")closeEditModal();});
