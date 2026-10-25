@@ -157,6 +157,45 @@ app.post("/api/employee/login", async(req,res)=>{
   } catch(e) { console.error("Employee login:",e); res.status(500).json({success:false,message:"Employee login failed"}); }
 });
 app.post("/api/admin/logout",authenticateToken,requireAdmin,(req,res)=>res.json({success:true,message:"Admin logged out successfully"}));
+
+/* Admin session management: list active sessions and safely end a selected session. */
+app.get("/api/admin/active-sessions", authenticateToken, requireAdmin, async (req, res) => {
+  try {
+    const result = await query(`SELECT s.id AS session_id, s.employee_id, e.employee_code, e.employee_name,
+      s.login_at, s.last_seen_at, s.last_location_at, s.last_latitude, s.last_longitude,
+      CASE WHEN s.active=TRUE AND s.last_seen_at >= NOW() - INTERVAL '2 minutes' THEN TRUE ELSE FALSE END AS online
+      FROM employee_sessions s
+      JOIN employees e ON e.id=s.employee_id
+      WHERE s.active=TRUE
+      ORDER BY s.login_at DESC`);
+    res.json({ success: true, data: result.rows, count: result.rows.length });
+  } catch (e) {
+    console.error("Load active sessions error:", e);
+    res.status(500).json({ success: false, message: "Failed to load active sessions" });
+  }
+});
+
+app.post("/api/admin/active-sessions/:sessionId/end", authenticateToken, requireAdmin, async (req, res) => {
+  const sessionId = Number(req.params.sessionId);
+  if (!Number.isSafeInteger(sessionId) || sessionId <= 0) {
+    return res.status(400).json({ success: false, message: "Invalid session ID" });
+  }
+  try {
+    const result = await query(`UPDATE employee_sessions
+      SET active=FALSE, logout_at=COALESCE(logout_at, CURRENT_TIMESTAMP), last_seen_at=CURRENT_TIMESTAMP,
+          last_latitude=NULL, last_longitude=NULL, last_location_at=NULL
+      WHERE id=$1 AND active=TRUE
+      RETURNING id, employee_id, login_at, logout_at`, [sessionId]);
+    if (!result.rows.length) {
+      return res.status(404).json({ success: false, message: "Active session not found. It may already have ended." });
+    }
+    res.json({ success: true, message: "Employee session ended successfully", data: result.rows[0] });
+  } catch (e) {
+    console.error("End active session error:", e);
+    res.status(500).json({ success: false, message: "Failed to end employee session" });
+  }
+});
+
 app.post("/api/employee/logout",authenticateToken,requireEmployee,async(req,res)=>{
   try { await query("UPDATE employee_sessions SET active=FALSE,logout_at=CURRENT_TIMESTAMP,last_seen_at=CURRENT_TIMESTAMP WHERE id=$1 AND employee_id=$2",[req.user.session_id,req.user.id]); res.json({success:true,message:"Logged out successfully"}); }
   catch(e) { console.error(e); res.status(500).json({success:false,message:"Logout failed"}); }
@@ -213,6 +252,40 @@ app.get("/api/admin/employees",authenticateToken,requireAdmin,async(req,res)=>{
       aadhaar_number,pan_number,uan_number,date_of_joining,bank_name,bank_account_number,ifsc_code,active,created_at
       FROM employees ORDER BY employee_code`); res.json({success:true,data:r.rows}); }
   catch(e) { console.error(e); res.status(500).json({success:false,message:"Failed to load employees"}); }
+});
+
+app.post("/api/admin/employees", authenticateToken, requireAdmin, async (req, res) => {
+  const employee_code = String(req.body.employee_code || "").trim();
+  const employee_name = String(req.body.employee_name || "").trim();
+  const password = String(req.body.password || "");
+  const mobile = String(req.body.mobile || "").trim() || null;
+  const designation = String(req.body.designation || "").trim() || null;
+  const basic_salary = Number(req.body.basic_salary || 0);
+  const allowance = Number(req.body.allowance || 0);
+
+  if (!employee_code || !employee_name) {
+    return res.status(400).json({ success: false, message: "Employee ID and employee name are required" });
+  }
+  if (password.length < 8) {
+    return res.status(400).json({ success: false, message: "Initial password must be at least 8 characters" });
+  }
+  if (!Number.isFinite(basic_salary) || basic_salary < 0 || !Number.isFinite(allowance) || allowance < 0) {
+    return res.status(400).json({ success: false, message: "Salary and allowance must be valid non-negative amounts" });
+  }
+
+  try {
+    const password_hash = await bcrypt.hash(password, 12);
+    const result = await query(`INSERT INTO employees
+      (employee_code, employee_name, password_hash, mobile, designation, basic_salary, allowance, active)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,TRUE)
+      RETURNING id, employee_code, employee_name, mobile, designation, basic_salary, allowance, active, created_at`,
+      [employee_code, employee_name, password_hash, mobile, designation, basic_salary, allowance]);
+    return res.status(201).json({ success: true, message: "Employee created successfully", data: result.rows[0] });
+  } catch (e) {
+    console.error("Create employee error:", e);
+    if (e.code === "23505") return res.status(409).json({ success: false, message: "This Employee ID already exists" });
+    return res.status(500).json({ success: false, message: "Failed to create employee" });
+  }
 });
 app.get("/api/admin/paccs",authenticateToken,requireAdmin,async(req,res)=>{
   try { const r=await query("SELECT id,paccs_code,paccs_name,active,created_at FROM paccs ORDER BY paccs_code"); res.json({success:true,data:r.rows}); }
