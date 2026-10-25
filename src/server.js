@@ -429,26 +429,42 @@ app.get("/api/employee/calls/today",authenticateToken,requireEmployee,async(req,
   } catch(e) { console.error(e); res.status(500).json({success:false,message:"Failed to load today's calls"}); }
 });
 app.post("/api/employee/calls",authenticateToken,requireEmployee,async(req,res)=>{
-  const {paccs_id,reason,remarks,call_status,latitude,longitude}=req.body;
-console.log("CALL REQUEST BODY:", JSON.stringify(req.body));
+  const {paccs_id,reason,remarks,call_status}=req.body;
   if(!paccs_id||!reason) return res.status(400).json({success:false,message:"PACCS and reason are required"});
+  let client;
+  let transactionOpen=false;
   try {
-    const as=await query("SELECT id FROM employee_paccs_assignments WHERE employee_id=$1 AND paccs_id=$2",[req.user.id,paccs_id]);
-    if(!as.rows.length) return res.status(403).json({success:false,message:"This PACCS is not assigned to you"});
-    const gps = await query(`SELECT id,last_latitude,last_longitude,last_location_at FROM employee_sessions
-      WHERE employee_id=$1 AND active=TRUE ORDER BY login_at DESC LIMIT 1`, [req.user.id]);
-    if (!gps.rows.length || !gps.rows[0].last_location_at || gps.rows[0].last_latitude == null || gps.rows[0].last_longitude == null ||
-        (Date.now() - new Date(gps.rows[0].last_location_at).getTime()) > 120000) {
+    client=await pool.connect();
+    await client.query("SET TIME ZONE 'Asia/Kolkata'");
+    await client.query("BEGIN");
+    transactionOpen=true;
+    // Serialize same-employee call submissions to make the daily limit race-safe.
+    await client.query("SELECT pg_advisory_xact_lock($1::bigint)",[Number(req.user.id)]);
+    const daily=await client.query("SELECT COUNT(*)::int AS count FROM call_logs WHERE employee_id=$1 AND call_date=CURRENT_DATE",[req.user.id]);
+    if(Number(daily.rows[0].count)>=2){
+      await client.query("ROLLBACK");transactionOpen=false;
+      return res.status(429).json({success:false,message:"Daily call limit reached. You can log a maximum of 2 calls per day."});
+    }
+    const as=await client.query("SELECT id FROM employee_paccs_assignments WHERE employee_id=$1 AND paccs_id=$2",[req.user.id,paccs_id]);
+    if(!as.rows.length){await client.query("ROLLBACK");transactionOpen=false;return res.status(403).json({success:false,message:"This PACCS is not assigned to you"});}
+    const gps=await client.query(`SELECT id,last_latitude,last_longitude,last_location_at FROM employee_sessions WHERE employee_id=$1 AND active=TRUE ORDER BY login_at DESC LIMIT 1`,[req.user.id]);
+    if(!gps.rows.length||!gps.rows[0].last_location_at||gps.rows[0].last_latitude==null||gps.rows[0].last_longitude==null||(Date.now()-new Date(gps.rows[0].last_location_at).getTime())>120000){
+      await client.query("ROLLBACK");transactionOpen=false;
       return res.status(400).json({success:false,message:"GPS is not active or location is outdated. Start GPS and wait for location update before logging a call."});
     }
-    const currentLocation = gps.rows[0];
+    const currentLocation=gps.rows[0];
     const dayStatus=indiaHalfDay()?"Half Day":"Full Day";
-    const seq=await query("SELECT nextval('call_number_seq') AS number");
+    const seq=await client.query("SELECT nextval('call_number_seq') AS number");
     const callId=`CALL-${indiaDate().replace(/-/g,"")}-${String(Number(seq.rows[0].number)).padStart(6,"0")}`;
-    const r=await query(`INSERT INTO call_logs(call_id,employee_id,paccs_id,assignment_id,call_date,call_time,reason,remarks,call_status,complaint_status,latitude,longitude) VALUES($1,$2,$3,NULL,CURRENT_DATE,CURRENT_TIMESTAMP,$4,$5,$6,'Open',$7,$8) RETURNING *`,[callId,req.user.id,paccs_id,reason,remarks||"",call_status||"Open",currentLocation.last_latitude,currentLocation.last_longitude]);
-    await query(`INSERT INTO attendance_daily(employee_id,work_date,first_call_at,day_status) VALUES($1,CURRENT_DATE,CURRENT_TIMESTAMP,$2) ON CONFLICT(employee_id,work_date) DO UPDATE SET day_status=CASE WHEN attendance_daily.day_status='Half Day' THEN 'Half Day' ELSE EXCLUDED.day_status END`,[req.user.id,dayStatus]);
-    res.json({success:true,message:"Call saved successfully",call_id:callId,day_status:dayStatus,data:r.rows[0]});
-  } catch(e) { console.error(e); res.status(500).json({success:false,message:"Failed to save call",error:e.message}); }
+    const r=await client.query(`INSERT INTO call_logs(call_id,employee_id,paccs_id,assignment_id,call_date,call_time,reason,remarks,call_status,complaint_status,latitude,longitude) VALUES($1,$2,$3,NULL,CURRENT_DATE,CURRENT_TIMESTAMP,$4,$5,$6,'Open',$7,$8) RETURNING *`,[callId,req.user.id,paccs_id,reason,remarks||"",call_status||"Open",currentLocation.last_latitude,currentLocation.last_longitude]);
+    await client.query(`INSERT INTO attendance_daily(employee_id,work_date,first_call_at,day_status) VALUES($1,CURRENT_DATE,CURRENT_TIMESTAMP,$2) ON CONFLICT(employee_id,work_date) DO UPDATE SET day_status=CASE WHEN attendance_daily.day_status='Half Day' THEN 'Half Day' ELSE EXCLUDED.day_status END`,[req.user.id,dayStatus]);
+    await client.query("COMMIT");transactionOpen=false;
+    res.json({success:true,message:"Call saved successfully",call_id:callId,day_status:dayStatus,data:r.rows[0],daily_call_count:Number(daily.rows[0].count)+1,daily_call_limit:2});
+  } catch(e) {
+    if(client&&transactionOpen){try{await client.query("ROLLBACK")}catch(rollbackError){console.error("Call rollback failed:",rollbackError.message)}}
+    console.error("Employee call save error:",e);
+    res.status(500).json({success:false,message:"Failed to save call"});
+  } finally { if(client)client.release(); }
 });
 
 app.patch("/api/employee/calls/:id/close", authenticateToken, requireEmployee, async (req, res) => {
