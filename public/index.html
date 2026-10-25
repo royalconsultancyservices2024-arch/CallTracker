@@ -262,6 +262,7 @@ tbody tr:last-child td{border-bottom:0}
         <button class="menu-btn" data-page="employeesPage" onclick="showPage('employeesPage','Employees')"><span class="menu-icon">👤</span>Employees</button>
         <button class="menu-btn" data-page="assignmentsPage" onclick="showPage('assignmentsPage','Permanent Assignments')"><span class="menu-icon">⇄</span>Assignments</button>
         <button class="menu-btn" data-page="locationsPage" onclick="showPage('locationsPage','Live Employee Location')"><span class="menu-icon">⌖</span>Live Location</button>
+        <button class="menu-btn" data-page="sessionsPage" onclick="showPage('sessionsPage','Active Sessions');loadActiveSessions()"><span class="menu-icon">◷</span>Active Sessions</button>
         <button class="menu-btn" data-page="reportsPage" onclick="showPage('reportsPage','Call Reports')"><span class="menu-icon">▤</span>Call Reports</button>
         <button class="menu-btn" data-page="chequePage" onclick="showPage('chequePage','Cheque Pending');loadAdminCheques()"><span class="menu-icon">✓</span>Cheque Pending</button>
         <button class="menu-btn" data-page="salaryPage" onclick="showPage('salaryPage','Salary')"><span class="menu-icon">₹</span>Salary</button>
@@ -304,7 +305,24 @@ tbody tr:last-child td{border-bottom:0}
           </section>
 
           <section id="employeesPage" class="page">
-            <div class="card"><h2>Employees</h2><div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Mobile</th><th>Designation</th><th>Salary</th><th>Status</th><th>Action</th></tr></thead><tbody id="employeeTable"></tbody></table></div></div>
+            <div class="card">
+              <div class="section-head"><h2>Employees</h2><button class="btn btn-accent" type="button" onclick="toggleAddEmployee()">+ Add Employee</button></div>
+              <div id="addEmployeeForm" class="card hidden" style="margin:0 0 16px;box-shadow:none">
+                <h2>Add Employee</h2>
+                <div class="grid-3">
+                  <div class="field"><label for="newEmployeeCode">Employee ID / Code *</label><input id="newEmployeeCode" autocomplete="off" required></div>
+                  <div class="field"><label for="newEmployeeName">Employee Name *</label><input id="newEmployeeName" autocomplete="name" required></div>
+                  <div class="field"><label for="newEmployeePassword">Initial Password * (8+ characters)</label><input id="newEmployeePassword" type="password" autocomplete="new-password" minlength="8" required></div>
+                  <div class="field"><label for="newEmployeeMobile">Mobile Number</label><input id="newEmployeeMobile" type="tel" autocomplete="tel"></div>
+                  <div class="field"><label for="newEmployeeDesignation">Designation</label><input id="newEmployeeDesignation"></div>
+                  <div class="field"><label for="newEmployeeBasicSalary">Basic Salary (₹)</label><input id="newEmployeeBasicSalary" type="number" min="0" step="0.01" value="0"></div>
+                  <div class="field"><label for="newEmployeeAllowance">Allowance (₹)</label><input id="newEmployeeAllowance" type="number" min="0" step="0.01" value="0"></div>
+                </div>
+                <div class="row-actions"><button id="saveNewEmployeeButton" class="btn btn-accent" type="button" onclick="createEmployee()">Save Employee</button><button class="btn btn-light" type="button" onclick="toggleAddEmployee(false)">Cancel</button></div>
+                <div id="addEmployeeMsg" class="msg hidden" role="status" aria-live="polite"></div>
+              </div>
+              <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Mobile</th><th>Designation</th><th>Salary</th><th>Status</th><th>Action</th></tr></thead><tbody id="employeeTable"></tbody></table></div>
+            </div>
           </section>
 
           <section id="assignmentsPage" class="page">
@@ -313,14 +331,23 @@ tbody tr:last-child td{border-bottom:0}
               <div class="grid-3">
                 <div class="field"><label>Employee</label><select id="assignEmployee"></select></div>
                 <div class="field"><label>PACCS</label><select id="assignPaccs"></select></div>
-                <div><button class="btn btn-accent" onclick="addAssignment()">Add Assignment</button></div>
+                <div><button id="saveAssignmentButton" class="btn btn-accent" type="button" onclick="addAssignment()">Save Assignment</button></div>
               </div>
+              <div id="assignmentMsg" class="msg hidden" role="status" aria-live="polite"></div>
               <div class="table-wrap"><table><thead><tr><th>Employee</th><th>PACCS</th><th>Assigned</th><th>Action</th></tr></thead><tbody id="assignmentTable"></tbody></table></div>
             </div>
           </section>
 
           <section id="locationsPage" class="page">
             <div class="card"><div class="section-head"><h2>Live Employee Status</h2><button class="btn btn-light" onclick="loadAdmin()">Refresh</button></div><div id="liveList" class="map-list"></div></div>
+          </section>
+          <section id="sessionsPage" class="page">
+            <div class="card">
+              <div class="section-head"><h2>Active Employee Sessions</h2><button class="btn btn-light" type="button" onclick="loadActiveSessions()">Refresh</button></div>
+              <div class="notice">Use End Session only when an employee's previous login is stuck or their device is no longer available. This does not delete attendance or call history.</div>
+              <div id="activeSessionsMsg" class="msg hidden" role="status" aria-live="polite"></div>
+              <div class="table-wrap"><table><thead><tr><th>Employee ID</th><th>Employee</th><th>Login Time</th><th>Last Activity</th><th>Status</th><th>Action</th></tr></thead><tbody id="activeSessionsTable"><tr><td colspan="6">Select Refresh to load active sessions.</td></tr></tbody></table></div>
+            </div>
           </section>
 
           <section id="reportsPage" class="page">
@@ -684,6 +711,40 @@ async function loadAdmin(){
     loadAdminCheques(false);
   }catch(e){alert(e.message)}
 }
+function toggleAddEmployee(show=true){
+  const form=document.getElementById("addEmployeeForm");
+  if(!form)return;
+  form.classList.toggle("hidden",!show);
+  if(show)document.getElementById("newEmployeeCode")?.focus();
+  else {
+    ["newEmployeeCode","newEmployeeName","newEmployeePassword","newEmployeeMobile","newEmployeeDesignation"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
+    const basic=document.getElementById("newEmployeeBasicSalary");if(basic)basic.value="0";
+    const allowance=document.getElementById("newEmployeeAllowance");if(allowance)allowance.value="0";
+    const msg=document.getElementById("addEmployeeMsg");if(msg)msg.className="msg hidden";
+  }
+}
+async function createEmployee(){
+  const code=document.getElementById("newEmployeeCode").value.trim();
+  const name=document.getElementById("newEmployeeName").value.trim();
+  const password=document.getElementById("newEmployeePassword").value;
+  const btn=document.getElementById("saveNewEmployeeButton");
+  if(!code||!name){showMsg("addEmployeeMsg","Employee ID and Employee Name are required.");return;}
+  if(password.length<8){showMsg("addEmployeeMsg","Initial password must be at least 8 characters.");return;}
+  const basic=Number(document.getElementById("newEmployeeBasicSalary").value||0);
+  const allowance=Number(document.getElementById("newEmployeeAllowance").value||0);
+  if(!Number.isFinite(basic)||basic<0||!Number.isFinite(allowance)||allowance<0){showMsg("addEmployeeMsg","Salary and allowance must be valid non-negative amounts.");return;}
+  btn.disabled=true;btn.textContent="Saving...";
+  try{
+    const data=await api("/api/admin/employees",{method:"POST",body:JSON.stringify({employee_code:code,employee_name:name,password,mobile:document.getElementById("newEmployeeMobile").value.trim(),designation:document.getElementById("newEmployeeDesignation").value.trim(),basic_salary:basic,allowance})});
+    showMsg("addEmployeeMsg",data.message||"Employee created successfully.",true);
+    document.getElementById("newEmployeePassword").value="";
+    await loadAdmin();
+    toggleAddEmployee(false);
+    alert("Employee saved. You can now assign PACCS to this employee.");
+  }catch(e){showMsg("addEmployeeMsg",e.message||"Failed to save employee.");}
+  finally{btn.disabled=false;btn.textContent="Save Employee";}
+}
+
 function renderEmployees(){
   document.getElementById("employeeTable").innerHTML=state.employees.map(e=>`<tr>
     <td>${esc(e.employee_code)}</td><td>${esc(e.employee_name)}</td><td>${esc(e.mobile||"")}</td>
@@ -699,15 +760,25 @@ function renderPaccs(){
 }
 function fillAssignmentSelects(){
   const a=document.getElementById("assignEmployee"),p=document.getElementById("assignPaccs");
-  a.innerHTML=state.employees.filter(e=>e.active).map(e=>`<option value="${e.id}">${esc(e.employee_code)} - ${esc(e.employee_name)}</option>`).join("");
-  p.innerHTML=state.paccs.filter(x=>x.active).map(x=>`<option value="${x.id}">${esc(x.paccs_code)} - ${esc(x.paccs_name)}</option>`).join("");
+  const employees=state.employees.filter(e=>e.active===true||e.active==="true");
+  const paccs=state.paccs.filter(x=>x.active===true||x.active==="true");
+  a.innerHTML=employees.length?employees.map(e=>`<option value="${e.id}">${esc(e.employee_code)} - ${esc(e.employee_name)}</option>`).join(""):'<option value="">No active employees - add one first</option>';
+  p.innerHTML=paccs.length?paccs.map(x=>`<option value="${x.id}">${esc(x.paccs_code)} - ${esc(x.paccs_name)}</option>`).join(""):'<option value="">No active PACCS records</option>';
+  a.disabled=!employees.length;p.disabled=!paccs.length;
 }
 async function addAssignment(){
+  const employee_id=document.getElementById("assignEmployee").value;
+  const paccs_id=document.getElementById("assignPaccs").value;
+  const btn=document.getElementById("saveAssignmentButton");
+  if(!employee_id){showMsg("assignmentMsg","No active employee is available. Add or activate an employee first.");return;}
+  if(!paccs_id){showMsg("assignmentMsg","Please select a PACCS before saving.");return;}
+  btn.disabled=true;btn.textContent="Saving...";
   try{
-    const employee_id=document.getElementById("assignEmployee").value,paccs_id=document.getElementById("assignPaccs").value;
     const data=await api("/api/admin/assignments",{method:"POST",body:JSON.stringify({employee_id:Number(employee_id),paccs_id:Number(paccs_id)})});
-    alert(data.message);loadAdmin();
-  }catch(e){alert(e.message)}
+    await loadAdmin();
+    showMsg("assignmentMsg",data.message||"PACCS assignment saved successfully.",true);
+  }catch(e){showMsg("assignmentMsg",e.message||"Failed to save assignment.");}
+  finally{btn.disabled=false;btn.textContent="Save Assignment";}
 }
 function renderAssignments(){
   document.getElementById("assignmentTable").innerHTML=state.assignments.map(a=>`<tr>
@@ -719,6 +790,25 @@ async function removeAssignment(id){
   if(!confirm("Remove this PACCS assignment? Existing call history will be preserved."))return;
   try{const data=await api("/api/admin/assignments/"+id,{method:"DELETE"});await loadAdmin();alert(data.message);}catch(e){alert(e.message)}
 }
+async function loadActiveSessions(){
+  const tbody=document.getElementById("activeSessionsTable");
+  tbody.innerHTML='<tr><td colspan="6">Loading active sessions...</td></tr>';
+  try{
+    const result=await api("/api/admin/active-sessions");
+    const rows=result.data||[];
+    tbody.innerHTML=rows.map(s=>`<tr><td>${esc(s.employee_code)}</td><td>${esc(s.employee_name)}</td><td>${esc(formatDateTime(s.login_at))}</td><td>${esc(s.last_seen_at?formatDateTime(s.last_seen_at):"—")}</td><td><span class="status ${s.online?"online":"offline"}">${s.online?"ONLINE":"STALE / IDLE"}</span></td><td><button class="btn btn-danger" type="button" onclick="endActiveSession(${Number(s.session_id)},'${esc(s.employee_code)}')">End Session</button></td></tr>`).join("")||'<tr><td colspan="6">No active employee sessions.</td></tr>';
+    showMsg("activeSessionsMsg",`${rows.length} active session(s) loaded.`,true);
+  }catch(e){tbody.innerHTML='<tr><td colspan="6">Could not load active sessions.</td></tr>';showMsg("activeSessionsMsg",e.message||"Could not load active sessions.");}
+}
+async function endActiveSession(sessionId, employeeCode){
+  if(!confirm(`End the active session for employee ${employeeCode}? Historical attendance and calls will be preserved.`))return;
+  try{
+    const result=await api(`/api/admin/active-sessions/${sessionId}/end`,{method:"POST",body:JSON.stringify({})});
+    showMsg("activeSessionsMsg",result.message||"Session ended.",true);
+    await loadActiveSessions();
+  }catch(e){showMsg("activeSessionsMsg",e.message||"Failed to end session.");}
+}
+
 function renderLive(rows){
   document.getElementById("liveList").innerHTML=rows.map(x=>{
     const online=!!x.online;
