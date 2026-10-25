@@ -213,6 +213,27 @@ tbody tr:last-child td{border-bottom:0}
 @page{size:A4;margin:15mm}
 @media print{body{margin:0}.salary-slip{padding:0;max-width:none}}
 </style>
+
+<style id="onward-enterprise-dashboard-design">
+:root{--onward-navy:#0f172a;--onward-navy-2:#111d32;--onward-green:#009b74;--onward-mint:#eafbf5;--onward-line:#dce5ef;--onward-blue:#2563eb}
+.portal-header{position:sticky;top:0;z-index:60;min-height:78px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:22px;padding:12px clamp(16px,2.2vw,32px);background:linear-gradient(105deg,#0d1629,#111c31);color:#fff;box-shadow:0 5px 18px rgba(8,20,38,.16)}
+.portal-brand{display:flex;align-items:center;gap:12px;min-width:0}.portal-logo{width:46px;height:46px;flex:0 0 46px;border-radius:12px;background:linear-gradient(145deg,#00b785,#007f69);display:grid;place-items:center;color:#fff;font-weight:900;font-size:16px;letter-spacing:-.04em;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.portal-brand-copy{min-width:0}.portal-brand-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.portal-company-name{font-size:16px;font-weight:850;letter-spacing:-.025em;white-space:nowrap}.portal-tag{font-size:10px;font-weight:800;letter-spacing:.07em;color:#43e3b0;border:1px solid rgba(0,196,137,.6);background:rgba(0,155,116,.12);border-radius:5px;padding:4px 9px;white-space:nowrap}.portal-subtitle{font-size:12px;color:#b6c6d9;margin-top:3px;letter-spacing:.01em}
+.portal-user{display:flex;align-items:center;gap:12px;min-width:0}.portal-identity{text-align:right;min-width:0}.portal-user-name{font-size:13px;font-weight:800;white-space:nowrap}.portal-user-meta{font-size:11px;color:#00e4aa;margin-top:3px;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.portal-avatar{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;background:#009b74;color:#fff;font-weight:900;font-size:16px}.portal-logout{border:0;border-radius:8px;padding:10px 14px;background:#dc1024;color:#fff;font-weight:800;font-size:12px;white-space:nowrap}.portal-logout:hover{background:#b90f20;transform:translateY(-1px)}
+.employee-top-nav{display:none;position:sticky;top:78px;z-index:45;background:#fff;border-bottom:1px solid #dfe7ef;padding:8px clamp(12px,2vw,28px);gap:7px;overflow-x:auto;box-shadow:0 3px 12px rgba(20,37,60,.035)}.employee-top-nav .menu-btn{flex:0 0 auto;width:auto;color:#45566b;padding:9px 12px;border-radius:8px;background:transparent;margin:0;white-space:nowrap}.employee-top-nav .menu-btn:hover{background:#edf7f6;color:#087f8c;transform:none}.employee-top-nav .menu-btn.active{background:#e8f8f3;color:#007e62;box-shadow:inset 0 0 0 1px #b8e9d9}.employee-top-nav .menu-icon{background:transparent;color:inherit}
+body[data-role="admin"] .sidebar{top:78px;height:calc(100vh - 78px);bottom:auto}body[data-role="admin"] .topbar{top:78px;height:62px;background:rgba(255,255,255,.98)}
+body[data-role="employee"] .sidebar{display:none!important}body[data-role="employee"] .main{margin-left:0!important;width:100%!important}body[data-role="employee"] .topbar{display:none!important}body[data-role="employee"] .employee-top-nav{display:flex}body[data-role="employee"] .content{padding:25px clamp(14px,2vw,30px) 34px}
+.employee-welcome-panel{display:flex;align-items:center;justify-content:space-between;gap:22px;background:#fff;border:1px solid #dce5ef;border-radius:16px;padding:24px 25px;margin-bottom:20px;box-shadow:0 3px 12px rgba(15,35,60,.035)}.employee-welcome-copy{min-width:230px}.employee-welcome-copy .eyebrow{font-size:10px;font-weight:850;letter-spacing:.13em;color:#009879;margin-bottom:7px}.employee-welcome-copy h1{font-size:24px;line-height:1.28;letter-spacing:-.04em;color:#111d31;margin:0 0 7px;font-weight:850}.employee-welcome-copy p{margin:0;color:#748198;font-size:13px}.employee-code-chip{display:inline-block;vertical-align:middle;padding:5px 9px;border-radius:6px;background:#f0f4f8;border:1px solid #dce5ef;color:#243b55;font-size:12px;letter-spacing:0;font-weight:800;white-space:nowrap}.employee-status-group{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}.employee-status-card{display:flex;align-items:center;gap:10px;border:1px solid #dce5ef;background:#fbfcfe;padding:11px 13px;border-radius:11px;min-height:58px}.status-icon{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:#d4f8e8;color:#007e61;font-size:22px}.status-icon.blue{background:#e2ecff;color:#245bd5}.employee-status-card small{display:block;color:#8493a8;font-size:9px;letter-spacing:.055em;font-weight:800;margin-bottom:4px;white-space:nowrap}.employee-status-card strong{display:block;color:#007c61;font-size:12px;font-weight:850;white-space:nowrap}.login-time-card strong{color:#111d31;font-family:Consolas,monospace;font-size:13px}.active-shift-pill{display:flex;align-items:center;gap:7px;border:1px solid #a4ebd0;border-radius:10px;background:#f0fdf7;color:#007d60;font-size:12px;font-weight:800;padding:13px 14px;white-space:nowrap}.live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#00bd86;box-shadow:0 0 0 3px #d2f8e9}
+.employee-guidelines{display:flex;align-items:flex-start;gap:12px;padding:15px 18px;background:#edfcf6;border:1px solid #93ebc8;border-radius:11px;margin-bottom:20px;color:#123a35}.guideline-icon{font-size:22px;color:#008c70;line-height:1.2}.employee-guidelines strong{font-size:13px;font-weight:850}.employee-guidelines p{font-size:12px;line-height:1.6;margin:3px 0 0;color:#17635a}.employee-guidelines p strong{font-family:Consolas,monospace;color:#10392f;white-space:nowrap}.employee-kpi-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}.employee-mini-kpi{background:#fff;border:1px solid #dfe7ef;border-radius:11px;padding:13px 16px;box-shadow:0 2px 8px rgba(15,35,60,.025)}.employee-mini-kpi span{display:block;color:#78879b;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.045em}.employee-mini-kpi strong{display:block;color:#14283e;font-size:22px;font-weight:850;margin-top:4px}
+.assigned-societies-card{padding:0;overflow:hidden}.assigned-societies-card .section-head{padding:18px 20px;margin:0;border-bottom:1px solid #e3eaf1;align-items:center}.assigned-societies-card .section-head h2{display:flex;align-items:center;gap:9px;font-size:14px;letter-spacing:-.01em;margin:0;color:#13263a}.society-icon{display:inline-grid;place-items:center;color:#008b70;font-size:20px}.allocated-label{color:#8192a8;font-family:Consolas,monospace;font-size:11px}.assigned-societies-list{padding:18px 20px;display:grid;gap:10px}.assigned-society-row{display:flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid #dce5ef;background:#f9fbfd;border-radius:10px;padding:12px 14px;min-height:58px;transition:border-color .15s,background .15s}.assigned-society-row:hover{border-color:#b9dcd5;background:#f5fbf9}.assigned-society-name{display:flex;align-items:center;gap:12px;min-width:0}.assigned-society-code{font-family:Consolas,monospace;color:#008568;font-size:12px;font-weight:800;white-space:nowrap}.assigned-society-title{color:#14243a;font-size:13px;font-weight:800;overflow-wrap:anywhere}.assigned-log-call{background:#009b74;color:#fff;border:0;border-radius:7px;padding:8px 13px;font-weight:800;font-size:12px;white-space:nowrap;flex:0 0 auto}.assigned-log-call:hover{background:#007e61;transform:translateY(-1px)}.assigned-log-call:disabled{opacity:.45;cursor:not-allowed;transform:none}.assigned-limit-note{font-size:12px;color:#8b5b06;background:#fffbeb;border:1px solid #f5dfa0;padding:11px 13px;border-radius:9px}
+body[data-role="admin"] .dashboard-grid .kpi{border-top:3px solid #0c907d}body[data-role="admin"] .dashboard-grid .kpi:nth-child(2){border-top-color:#3478d4}body[data-role="admin"] .dashboard-grid .kpi:nth-child(3){border-top-color:#8c67c9}body[data-role="admin"] .dashboard-grid .kpi:nth-child(4){border-top-color:#00a880}body[data-role="admin"] .dashboard-grid .kpi:nth-child(5){border-top-color:#d99c25}
+@media(max-width:1100px){.employee-welcome-panel{align-items:flex-start;flex-direction:column}.employee-status-group{justify-content:flex-start;width:100%}.employee-status-card{flex:1 1 auto}.active-shift-pill{flex:0 0 auto}}
+@media(max-width:760px){.portal-header{padding:10px 12px;min-height:70px;gap:8px}.portal-logo{width:39px;height:39px;flex-basis:39px;border-radius:10px;font-size:14px}.portal-company-name{font-size:12px}.portal-tag{font-size:8px;padding:3px 6px}.portal-subtitle{font-size:10px}.portal-user{gap:7px}.portal-identity{display:none}.portal-avatar{width:34px;height:34px;flex-basis:34px}.portal-logout{padding:9px 10px;font-size:10px}.employee-top-nav{top:70px;padding:7px 9px}.employee-top-nav .menu-btn{padding:8px 10px;font-size:11px}.employee-welcome-panel{padding:18px 16px;gap:16px}.employee-welcome-copy h1{font-size:21px}.employee-status-group{display:grid;grid-template-columns:1fr 1fr;width:100%}.employee-status-card{padding:8px;min-width:0}.employee-status-card small{font-size:8px}.employee-status-card strong{font-size:10px;white-space:normal}.active-shift-pill{grid-column:1/-1;justify-content:center;padding:10px}.employee-kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.employee-mini-kpi{padding:12px}.employee-mini-kpi strong{font-size:19px}.assigned-societies-card .section-head{padding:14px;align-items:flex-start}.assigned-societies-list{padding:12px;gap:8px}.assigned-society-row{padding:10px;align-items:flex-start}.assigned-society-name{display:block}.assigned-society-code{display:block;margin-bottom:4px}.assigned-society-title{font-size:12px}.assigned-log-call{padding:8px 9px;font-size:11px}}
+@media(max-width:430px){.portal-brand-line{gap:5px}.portal-company-name{font-size:10px}.portal-tag{font-size:7px}.portal-subtitle{font-size:9px}.portal-logout{font-size:0;padding:10px}.portal-logout:after{content:'Log out';font-size:10px}.employee-welcome-copy h1{font-size:19px}.employee-code-chip{font-size:10px;padding:4px 6px}.employee-status-card{gap:6px}.status-icon{width:30px;height:30px;flex-basis:30px;font-size:17px}.assigned-society-row{gap:7px}.assigned-log-call{font-size:0;padding:9px}.assigned-log-call:after{content:'Log Call';font-size:11px}}
+
+.admin-welcome-card .admin-welcome-eyebrow{color:#008f76;font-size:10px;font-weight:850;letter-spacing:.12em;margin-bottom:7px}.admin-welcome-card h2{font-size:22px;margin-bottom:6px}.admin-welcome-card p{font-size:13px;color:#748198;margin:0 0 14px}.admin-welcome-card .notice{margin-bottom:0}
+</style>
+
 </head>
 <body>
 
@@ -252,6 +273,29 @@ tbody tr:last-child td{border-bottom:0}
 </div>
 
 <div id="appView" class="hidden">
+  <header id="portalHeader" class="portal-header">
+    <div class="portal-brand">
+      <div class="portal-logo" aria-label="Onward e Technologies logo">OeT</div>
+      <div class="portal-brand-copy">
+        <div class="portal-brand-line"><span class="portal-company-name">ONWARD e TECHNOLOGIES</span><span id="portalPortalTag" class="portal-tag">STAFF PORTAL</span></div>
+        <div id="portalSubtitle" class="portal-subtitle">Field Executive &amp; Consultant Self-Service</div>
+      </div>
+    </div>
+    <div class="portal-user">
+      <div class="portal-identity"><div id="portalUserName" class="portal-user-name">Employee</div><div id="portalUserMeta" class="portal-user-meta">EMPLOYEE</div></div>
+      <div id="portalAvatar" class="portal-avatar" aria-hidden="true">E</div>
+      <button id="portalLogoutButton" class="portal-logout" type="button" onclick="logout()">⇥ Log Out</button>
+    </div>
+  </header>
+  <nav id="employeeTopNav" class="employee-top-nav" aria-label="Employee navigation">
+    <button class="menu-btn active" data-page="empHomePage" onclick="showPage('empHomePage','My Dashboard')"><span class="menu-icon">⌂</span>Dashboard</button>
+    <button class="menu-btn" data-page="empCallPage" onclick="showPage('empCallPage','New PACCS Call')"><span class="menu-icon">☎</span>New Call</button>
+    <button class="menu-btn" data-page="empPaccsPage" onclick="showPage('empPaccsPage','Cheque Collection');loadEmployeeCheques()"><span class="menu-icon">✓</span>Cheque Collection</button>
+    <button class="menu-btn" data-page="empTodayPage" onclick="showPage('empTodayPage','Today Calls')"><span class="menu-icon">▤</span>Today Calls</button>
+    <button class="menu-btn" data-page="empReportsPage" onclick="showPage('empReportsPage','My Reports');loadEmployeeReports()"><span class="menu-icon">▤</span>My Reports</button>
+    <button class="menu-btn" data-page="empProfilePage" onclick="showPage('empProfilePage','My Profile');loadEmployeeProfile()"><span class="menu-icon">◉</span>My Profile</button>
+    <button class="menu-btn" data-page="empSalaryPage" onclick="showPage('empSalaryPage','My Salary Slips');loadEmployeeSalary()"><span class="menu-icon">₹</span>Salary Slips</button>
+  </nav>
   <div class="app-shell">
     <aside id="sidebar" class="sidebar">
       <div class="side-brand"><div class="title">Call Tracker</div><div class="sub">PACCS Field Call Management</div></div>
@@ -295,7 +339,7 @@ tbody tr:last-child td{border-bottom:0}
               <div class="kpi"><div class="label">Online Now</div><div id="kpiOnline" class="value">0</div></div>
               <div class="kpi"><div class="label">Pending Cheques</div><div id="kpiCheques" class="value">0</div></div>
             </div>
-            <div class="card"><h2>System Overview</h2><div class="notice">Use the menu on the left to manage PACCS, employees, permanent assignments, live location, call reports and salary.</div></div>
+            <div class="card admin-welcome-card"><div class="admin-welcome-eyebrow">ONWARD e TECHNOLOGIES · ADMIN PORTAL</div><h2>Welcome to Call Tracker</h2><p>Manage employees, PACCS assignments, field calls, cheque collections and payroll from one place.</p><div class="notice">Use the menu on the left to manage PACCS, employees, permanent assignments, live location, call reports and salary.</div></div>
           </section>
 
           <section id="paccsPage" class="page">
@@ -446,14 +490,29 @@ tbody tr:last-child td{border-bottom:0}
 
         <div id="employeeView" class="hidden">
           <section id="empHomePage" class="page active">
-            <div class="dashboard-grid">
-              <div class="kpi"><div class="label">Assigned PACCS</div><div id="empAssignedCount" class="value">0</div></div>
-              <div class="kpi"><div class="label">Today's Calls</div><div id="empTodayCount" class="value">0</div></div>
-              <div class="kpi"><div class="label">Daily Call Limit</div><div class="value" style="font-size:21px">No Limit</div></div>
-              <div class="kpi"><div class="label">Day Status</div><div id="empDayStatus" class="value" style="font-size:21px">—</div></div>
-              <div class="kpi"><div class="label">Pending Cheques</div><div id="empPendingChequeCount" class="value">0</div></div>
+            <div class="employee-welcome-panel">
+              <div class="employee-welcome-copy">
+                <div class="eyebrow">PACCS OPERATIONS</div>
+                <h1>Welcome, <span id="empWelcomeName">Employee</span>! <span id="empWelcomeCode" class="employee-code-chip">EMPLOYEE</span></h1>
+                <p id="empWelcomeRole">Field Executive &amp; Consultant Self-Service</p>
+              </div>
+              <div class="employee-status-group">
+                <div class="employee-status-card attendance-card"><span class="status-icon">▦</span><div><small>TODAY'S ATTENDANCE</small><strong id="empWelcomeAttendance">Awaiting activity</strong></div></div>
+                <div class="employee-status-card login-time-card"><span class="status-icon blue">◷</span><div><small>LOGIN TIME (IST)</small><strong id="empLoginTime">—</strong></div></div>
+                <div class="active-shift-pill"><span class="live-dot"></span>Active Shift</div>
+              </div>
             </div>
-            <div class="card"><h2>Welcome</h2><div class="notice">You are Online while logged in. Location is shared only during the active login session and with your permission.</div></div>
+            <div class="employee-guidelines"><span class="guideline-icon">♧</span><div><strong>Operational Guidelines for Field Personnel:</strong><p>Login cut-off time is strictly <b>10:30 AM</b>. The daily call allowance is <b>maximum 2 calls</b>. Today you have logged <strong id="empCallLimitDisplay">0 / 2 calls</strong>.</p></div></div>
+            <div class="employee-kpi-strip">
+              <div class="employee-mini-kpi"><span>Assigned PACCS</span><strong id="empAssignedCount">0</strong></div>
+              <div class="employee-mini-kpi"><span>Today's Calls</span><strong id="empTodayCount">0</strong></div>
+              <div class="employee-mini-kpi"><span>Day Status</span><strong id="empDayStatus">—</strong></div>
+              <div class="employee-mini-kpi"><span>Pending Cheques</span><strong id="empPendingChequeCount">0</strong></div>
+            </div>
+            <section class="card assigned-societies-card">
+              <div class="section-head"><h2><span class="society-icon">▦</span> MY ASSIGNED PACCS SOCIETIES (<span id="empAssignedSectionCount">0</span>)</h2><span class="allocated-label">Allocated Societies</span></div>
+              <div id="employeeAssignedSocieties" class="assigned-societies-list"><div class="notice">Loading your assigned PACCS...</div></div>
+            </section>
           </section>
 
           <section id="empCallPage" class="page">
@@ -666,13 +725,47 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
     localStorage.setItem("calltracker_token",token);
     localStorage.setItem("calltracker_role",role);
     localStorage.setItem("calltracker_user",JSON.stringify(currentUser));
+    if(role==="employee") localStorage.setItem("calltracker_login_time",new Date().toISOString());
+    else localStorage.removeItem("calltracker_login_time");
     openApp();
   }catch(err){showMsg("loginMsg",err.message,false)}
 });
 
+function updatePortalHeader(){
+  document.body.dataset.role=role||"";
+  const isEmployee=role==="employee";
+  const name=isEmployee?(currentUser?.employee_name||currentUser?.employee_code||"Employee"):"Administrator";
+  const meta=isEmployee?`${currentUser?.employee_code||"EMPLOYEE"}${currentUser?.designation?" • "+currentUser.designation:" • Field Executive"}`:`Admin: ${currentUser?.username||"admin"}`;
+  const portalTag=document.getElementById("portalPortalTag");if(portalTag)portalTag.textContent=isEmployee?"STAFF PORTAL":"ADMIN PORTAL";
+  const subtitle=document.getElementById("portalSubtitle");if(subtitle)subtitle.textContent=isEmployee?"Field Executive & Consultant Self-Service":"Employee, PACCS & Operations Management";
+  const userName=document.getElementById("portalUserName");if(userName)userName.textContent=name;
+  const userMeta=document.getElementById("portalUserMeta");if(userMeta)userMeta.textContent=meta;
+  const avatar=document.getElementById("portalAvatar");if(avatar)avatar.textContent=String(name||"U").trim().charAt(0).toUpperCase()||"U";
+  const loginTime=document.getElementById("empLoginTime");const savedLogin=localStorage.getItem("calltracker_login_time");if(loginTime)loginTime.textContent=savedLogin?formatTime(savedLogin):"Active";
+  const welcomeName=document.getElementById("empWelcomeName");if(welcomeName)welcomeName.textContent=currentUser?.employee_name||"Employee";
+  const welcomeCode=document.getElementById("empWelcomeCode");if(welcomeCode)welcomeCode.textContent=currentUser?.employee_code||"EMPLOYEE";
+  const welcomeRole=document.getElementById("empWelcomeRole");if(welcomeRole)welcomeRole.textContent=currentUser?.designation||"Field Executive & Consultant Self-Service";
+}
+function renderEmployeeAssignedSocieties(){
+  const host=document.getElementById("employeeAssignedSocieties");if(!host)return;
+  const count=document.getElementById("empAssignedSectionCount");if(count)count.textContent=employeeAssignments.length;
+  const todaysCount=employeeCalls.length;const reachedLimit=todaysCount>=2;
+  const limitDisplay=document.getElementById("empCallLimitDisplay");if(limitDisplay)limitDisplay.textContent=`${todaysCount} / 2 calls`;
+  if(!employeeAssignments.length){host.innerHTML='<div class="notice">No PACCS has been assigned to your account yet. Please contact the administrator.</div>';return;}
+  host.innerHTML=employeeAssignments.map(a=>`<div class="assigned-society-row"><div class="assigned-society-name"><span class="assigned-society-code">${esc(a.paccs_code)}</span><span class="assigned-society-title">${esc(a.paccs_name)}</span></div><button type="button" class="assigned-log-call" ${reachedLimit?'disabled title="Daily call limit reached"':''} onclick="startCallForPaccs(${Number(a.paccs_id)})">${reachedLimit?'Limit Reached':'☎ Log Call'}</button></div>`).join("")+(reachedLimit?'<div class="assigned-limit-note">You have reached the daily limit of 2 calls. New call entry is disabled for today.</div>':"");
+}
+function startCallForPaccs(paccsId){
+  if(employeeCalls.length>=2){alert("Daily call limit reached. You can log a maximum of 2 calls per day.");return;}
+  const item=employeeAssignments.find(a=>Number(a.paccs_id)===Number(paccsId));if(!item)return alert("This PACCS is not assigned to your account.");
+  const select=document.getElementById("empPaccs");const search=document.getElementById("empPaccsSearch");
+  search.value=`${item.paccs_code} ${item.paccs_name}`;
+  select.innerHTML=`<option value="${Number(item.paccs_id)}">${esc(item.paccs_code)} - ${esc(item.paccs_name)}</option>`;select.value=String(item.paccs_id);select.disabled=false;select.classList.remove("hidden");
+  showPage("empCallPage","New PACCS Call");document.getElementById("empReason")?.focus();
+}
 function openApp(){
   document.getElementById("loginView").classList.add("hidden");
   document.getElementById("appView").classList.remove("hidden");
+  updatePortalHeader();
   document.getElementById("userBadge").textContent = role==="admin"
     ? "Admin: "+(currentUser?.username||"admin")
     : (currentUser?.employee_code||"Employee");
@@ -689,7 +782,8 @@ async function logout(callApi=true){
     try{ if(role==="admin") await api("/api/admin/logout",{method:"POST"}); else await api("/api/employee/logout",{method:"POST"}); }catch(e){}
   }
   token="";role="";currentUser=null;
-  localStorage.removeItem("calltracker_token");localStorage.removeItem("calltracker_role");localStorage.removeItem("calltracker_user");
+  document.body.removeAttribute("data-role");
+  localStorage.removeItem("calltracker_token");localStorage.removeItem("calltracker_role");localStorage.removeItem("calltracker_user");localStorage.removeItem("calltracker_login_time");
   document.getElementById("appView").classList.add("hidden");
   document.getElementById("loginView").classList.remove("hidden");
 }
@@ -1249,9 +1343,13 @@ async function loadEmployee(){
   try{
     const [me,assign,calls]=await Promise.all([api("/api/employee/me"),api("/api/employee/assignments"),api("/api/employee/calls/today")]);
     currentUser=me.employee;employeeAssignments=assign.assignments||[];employeeCalls=calls.calls||[];
+    localStorage.setItem("calltracker_user",JSON.stringify(currentUser));
+    updatePortalHeader();
     document.getElementById("empAssignedCount").textContent=employeeAssignments.length;
     document.getElementById("empTodayCount").textContent=employeeCalls.length;
     document.getElementById("empDayStatus").textContent=employeeCalls.length?getCurrentDayStatusHint(employeeCalls):"—";
+    const attendanceLabel=document.getElementById("empWelcomeAttendance");if(attendanceLabel)attendanceLabel.textContent=employeeCalls.length?getCurrentDayStatusHint(employeeCalls):"Login recorded";
+    renderEmployeeAssignedSocieties();
     const p=document.getElementById("empPaccs");
     p.innerHTML='<option value="">Type in search box first</option>';p.value="";p.disabled=true;p.classList.add("hidden");
     document.getElementById("empCallsTable").innerHTML=employeeCalls.map(c=>{
@@ -1261,7 +1359,12 @@ async function loadEmployee(){
       const closeAction=closed?'<span class="status cheque-collected">Completed</span>':`<button class="btn btn-accent" onclick="closeEmployeeCall(${Number(c.id)})">Open</button>`;
       return `<tr><td>${esc(c.call_id)}</td><td>${formatTime(c.call_time)}</td><td>${esc(c.paccs_code)} - ${esc(c.paccs_name)}</td><td>${esc(c.reason)}</td><td><span class="status ${closed?"cheque-collected":"cheque-pending"}">${statusLabel}</span></td><td>${loc}</td><td>${closeAction}</td></tr>`;
     }).join("") || `<tr><td colspan="7">No calls today.</td></tr>`;
-    document.getElementById("saveCallButton").disabled=false;
+    const callLimitReached=employeeCalls.length>=2;
+    const saveCallButton=document.getElementById("saveCallButton");
+    saveCallButton.disabled=callLimitReached;
+    saveCallButton.textContent=callLimitReached?"Daily Limit Reached":"Save Call";
+    const limitDisplay=document.getElementById("empCallLimitDisplay");if(limitDisplay)limitDisplay.textContent=`${employeeCalls.length} / 2 calls`;
+    renderEmployeeAssignedSocieties();
     requestLocation();
     loadEmployeeCheques();
   }catch(e){showMsg("empMsg",e.message,false)}
@@ -1288,6 +1391,7 @@ function getCurrentDayStatusHint(calls){
 }
 async function saveEmployeeCall(){
   hideMsg("empMsg");
+  if(employeeCalls.length>=2){showMsg("empMsg","Daily call limit reached. You can log a maximum of 2 calls per day.",false);return;}
   const selectedPaccs=document.getElementById("empPaccs").value;
   if(!selectedPaccs) return showMsg("empMsg","Please search and select a PACCS first.");
   let loc;
