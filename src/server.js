@@ -63,49 +63,54 @@ app.get("/api/test-db", async(req,res)=>{
   catch(e) { console.error(e); res.status(500).json({success:false,message:"Database connection failed",error:e.message}); }
 });
 
-/* Email OTP helpers: Resend HTTPS API (works without SMTP port access) */
-async function sendEmailViaResend({ to, subject, text }) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM_EMAIL;
+/* Email OTP helpers: Brevo HTTPS API */
+async function sendEmailViaBrevo({ to, subject, text }) {
+  const apiKey = process.env.BREVO_API_KEY;
+  const from = process.env.BREVO_FROM_EMAIL;
+  const fromName = process.env.BREVO_FROM_NAME || "Royal Consultancy Services";
+
   if (!apiKey || !from) {
-    const err = new Error("Resend email service is not configured. Set RESEND_API_KEY and RESEND_FROM_EMAIL in the hosting environment.");
+    const err = new Error("Brevo email service is not configured.");
     err.status = 503;
     throw err;
   }
 
   let response;
   try {
-    response = await fetch("https://api.resend.com/emails", {
+    response = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json"
+        "accept": "application/json",
+        "api-key": apiKey,
+        "content-type": "application/json"
       },
-      body: JSON.stringify({ from, to: [to], subject, text }),
+      body: JSON.stringify({
+        sender: { name: fromName, email: from },
+        to: [{ email: to }],
+        subject,
+        textContent: text
+      }),
       signal: AbortSignal.timeout(15000)
     });
-  } catch (cause) {
-    console.error("Resend network error:", cause.message);
-    const err = new Error("Could not connect to the email service. Please try again later.");
+  } catch (error) {
+    console.error("Brevo network error:", error.message);
+    const err = new Error("Could not connect to Brevo email service.");
     err.status = 502;
     throw err;
   }
 
   const responseText = await response.text();
-  let result = {};
-  try { result = responseText ? JSON.parse(responseText) : {}; }
-  catch { result = { message: responseText }; }
 
   if (!response.ok) {
-    // Log provider details, but never log the API key or OTP.
-    console.error("Resend API rejected email:", response.status, result);
-    const err = new Error("Email delivery failed. Check the Resend sender/domain configuration.");
+    console.error("Brevo API rejected email:", response.status, responseText);
+    const err = new Error("Brevo email delivery failed. Check sender and API configuration.");
     err.status = 502;
     throw err;
   }
-  return result;
-}
 
+  console.log("Brevo email accepted:", responseText);
+  return responseText;
+}
 function otpHash(code) {
   return crypto.createHash("sha256").update(`${code}:${process.env.JWT_SECRET || "calltracker"}`).digest("hex");
 }
@@ -126,7 +131,7 @@ async function issueEmailOtp({ employeeId, email, purpose, employeeName }) {
   const message = `Hello ${employeeName || "Employee"},\n\nYour Call Tracker verification code is ${code}. It expires in 10 minutes. Do not share this code with anyone.\n\nIf you did not request this, you can ignore this email.`;
 
   // Send first so an OTP is not stored as active if the provider rejects the email.
-  await sendEmailViaResend({ to: email, subject, text: message });
+  await sendEmailViaBrevo({ to: email, subject, text: message });
   await query(`UPDATE employee_email_otps SET used_at=NOW() WHERE employee_id=$1 AND purpose=$2 AND used_at IS NULL`, [employeeId, purpose]);
   await query(`INSERT INTO employee_email_otps(employee_id,email,purpose,otp_hash,expires_at,attempts,created_at)
     VALUES($1,$2,$3,$4,NOW()+INTERVAL '10 minutes',0,NOW())`, [employeeId, email, purpose, otpHash(code)]);
