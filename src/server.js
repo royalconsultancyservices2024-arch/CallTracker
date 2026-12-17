@@ -537,6 +537,47 @@ app.get("/api/admin/call-reports",authenticateToken,requireAdmin,async(req,res)=
     res.json({success:true,data:r.rows,count:r.rows.length});
   } catch(e) { console.error(e); res.status(500).json({success:false,message:"Failed to load call reports"}); }
 });
+
+/* Employee Open Calls */
+app.get("/api/employee/calls/open", authenticateToken, requireEmployee, async (req, res) => {
+  try {
+    const result = await query(`
+      SELECT
+        cl.id,
+        cl.call_id,
+        cl.call_date,
+        cl.call_time,
+        p.paccs_code,
+        p.paccs_name,
+        cl.reason,
+        cl.remarks,
+        cl.call_status,
+        cl.complaint_status
+      FROM call_logs cl
+      JOIN paccs p ON p.id = cl.paccs_id
+      WHERE cl.employee_id = $1
+        AND COALESCE(
+          NULLIF(LOWER(TRIM(cl.call_status)), ''),
+          NULLIF(LOWER(TRIM(cl.complaint_status)), ''),
+          'open'
+        ) = 'open'
+      ORDER BY cl.call_date DESC, cl.call_time DESC
+    `, [req.user.id]);
+
+    res.json({
+      success: true,
+      data: result.rows,
+      count: result.rows.length
+    });
+  } catch (e) {
+    console.error("Employee open calls error:", e);
+    res.status(500).json({
+      success: false,
+      message: "Failed to load open calls"
+    });
+  }
+});
+
 app.get("/api/employee/reports",authenticateToken,requireEmployee,async(req,res)=>{
   const {from_date,to_date,paccs_id}=req.query;const where=["cl.employee_id=$1"],vals=[req.user.id];let n=2;
   if(from_date){where.push(`cl.call_date >= $${n++}`);vals.push(from_date)}
