@@ -472,17 +472,58 @@ app.post("/api/employee/calls",authenticateToken,requireEmployee,async(req,res)=
   } finally { if(client)client.release(); }
 });
 
+
 app.patch("/api/employee/calls/:id/close", authenticateToken, requireEmployee, async (req, res) => {
   try {
-    const result = await query(`UPDATE call_logs SET complaint_status='Closed', call_status='Closed'
-      WHERE id=$1 AND employee_id=$2 RETURNING id,call_id,complaint_status,call_status`, [req.params.id, req.user.id]);
-    if (!result.rows.length) return res.status(404).json({success:false,message:"Call not found for this employee"});
-    res.json({success:true,message:"Call closed successfully",data:result.rows[0]});
+    const closureReason = String(req.body?.closure_reason || "").trim();
+    const closureRemarks = String(req.body?.closure_remarks || req.body?.solution || "").trim();
+
+    if (!closureReason || !closureRemarks) {
+      return res.status(400).json({
+        success: false,
+        message: "Close reason and solution are required"
+      });
+    }
+
+    await query(`
+      ALTER TABLE call_logs
+      ADD COLUMN IF NOT EXISTS closure_reason TEXT,
+      ADD COLUMN IF NOT EXISTS closure_remarks TEXT
+    `);
+
+    const result = await query(`
+      UPDATE call_logs
+      SET complaint_status = 'Closed',
+          call_status = 'Closed',
+          closure_reason = $1,
+          closure_remarks = $2
+      WHERE id = $3 AND employee_id = $4
+      RETURNING id, call_id, complaint_status, call_status,
+                closure_reason, closure_remarks
+    `, [closureReason, closureRemarks, req.params.id, req.user.id]);
+
+    if (!result.rows.length) {
+      return res.status(404).json({
+        success: false,
+        message: "Call not found for this employee"
+      });
+    }
+
+    res.json({
+      success: true,
+      message: "Call closed successfully",
+      data: result.rows[0]
+    });
+
   } catch (e) {
     console.error("Close call error:", e);
-    res.status(500).json({success:false,message:"Unable to close call"});
+    res.status(500).json({
+      success: false,
+      message: "Unable to close call"
+    });
   }
 });
+
 
 /* Reports: admin sees all; employee sees their own calls only */
 app.get("/api/admin/call-reports",authenticateToken,requireAdmin,async(req,res)=>{
