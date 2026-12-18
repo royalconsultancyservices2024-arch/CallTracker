@@ -357,8 +357,8 @@ app.post("/api/admin/assignments",authenticateToken,requireAdmin,async(req,res)=
     if(!e.rows.length) return res.status(404).json({success:false,message:"Employee not found"});
     const p=await query("SELECT id FROM paccs WHERE id=$1 AND active=TRUE",[paccs_id]);
     if(!p.rows.length) return res.status(404).json({success:false,message:"PACCS not found"});
-    const dup=await query("SELECT id FROM employee_paccs_assignments WHERE employee_id=$1 AND paccs_id=$2",[employee_id,paccs_id]);
-    if(dup.rows.length) return res.status(400).json({success:false,message:"This PACCS is already assigned to this employee"});
+    const dup=await query("SELECT id FROM employee_paccs_assignments WHERE paccs_id=$1 LIMIT 1",[paccs_id]);
+    if(dup.rows.length) return res.status(400).json({success:false,message:"This PACCS has already been assigned. Remove the existing assignment before assigning it again."});
     const ins=await query("INSERT INTO employee_paccs_assignments(employee_id,paccs_id) VALUES($1,$2) RETURNING *",[employee_id,paccs_id]);
     res.json({success:true,message:"PACCS assigned successfully",data:ins.rows[0]});
   } catch(e) { console.error(e); res.status(500).json({success:false,message:"Failed to create assignment",error:e.message}); }
@@ -371,8 +371,8 @@ app.put("/api/admin/assignments/:id",authenticateToken,requireAdmin,async(req,re
     if(!current.rows.length) return res.status(404).json({success:false,message:"Assignment not found"});
     const p=await query("SELECT id FROM paccs WHERE id=$1 AND active=TRUE",[paccs_id]);
     if(!p.rows.length) return res.status(404).json({success:false,message:"PACCS not found or inactive"});
-    const duplicate=await query("SELECT id FROM employee_paccs_assignments WHERE employee_id=$1 AND paccs_id=$2 AND id<>$3",[current.rows[0].employee_id,paccs_id,req.params.id]);
-    if(duplicate.rows.length) return res.status(409).json({success:false,message:"This PACCS is already assigned to this employee"});
+    const duplicate=await query("SELECT id FROM employee_paccs_assignments WHERE paccs_id=$1 AND id<>$2 LIMIT 1",[paccs_id,req.params.id]);
+    if(duplicate.rows.length) return res.status(409).json({success:false,message:"This PACCS is already assigned to another assignment. Remove that assignment first."});
     const r=await query("UPDATE employee_paccs_assignments SET paccs_id=$1 WHERE id=$2 RETURNING *",[paccs_id,req.params.id]);
     res.json({success:true,message:"Assignment updated successfully",data:r.rows[0]});
   } catch(e) { console.error("Assignment update error:",e); res.status(500).json({success:false,message:"Failed to update assignment"}); }
@@ -434,7 +434,7 @@ app.get("/api/employee/calls/today",authenticateToken,requireEmployee,async(req,
   } catch(e) { console.error(e); res.status(500).json({success:false,message:"Failed to load today's calls"}); }
 });
 app.post("/api/employee/calls",authenticateToken,requireEmployee,async(req,res)=>{
-  const {paccs_id,reason,remarks,call_status}=req.body;
+  const {paccs_id,reason,remarks,call_status,latitude,longitude}=req.body;
   if(!paccs_id||!reason) return res.status(400).json({success:false,message:"PACCS and reason are required"});
   let client;
   let transactionOpen=false;
@@ -452,16 +452,15 @@ app.post("/api/employee/calls",authenticateToken,requireEmployee,async(req,res)=
     }
     const as=await client.query("SELECT id FROM employee_paccs_assignments WHERE employee_id=$1 AND paccs_id=$2",[req.user.id,paccs_id]);
     if(!as.rows.length){await client.query("ROLLBACK");transactionOpen=false;return res.status(403).json({success:false,message:"This PACCS is not assigned to you"});}
-    const gps=await client.query(`SELECT id,last_latitude,last_longitude,last_location_at FROM employee_sessions WHERE employee_id=$1 AND active=TRUE ORDER BY login_at DESC LIMIT 1`,[req.user.id]);
-    if(!gps.rows.length||!gps.rows[0].last_location_at||gps.rows[0].last_latitude==null||gps.rows[0].last_longitude==null||(Date.now()-new Date(gps.rows[0].last_location_at).getTime())>120000){
+    const callLatitude=Number(latitude),callLongitude=Number(longitude);
+    if(latitude===undefined||longitude===undefined||!Number.isFinite(callLatitude)||!Number.isFinite(callLongitude)||Math.abs(callLatitude)>90||Math.abs(callLongitude)>180){
       await client.query("ROLLBACK");transactionOpen=false;
-      return res.status(400).json({success:false,message:"GPS is not active or location is outdated. Start GPS and wait for location update before logging a call."});
+      return res.status(400).json({success:false,message:"Please capture a valid GPS location at the call site before saving."});
     }
-    const currentLocation=gps.rows[0];
     const dayStatus=indiaHalfDay()?"Half Day":"Full Day";
     const seq=await client.query("SELECT nextval('call_number_seq') AS number");
     const callId=`CALL-${indiaDate().replace(/-/g,"")}-${String(Number(seq.rows[0].number)).padStart(6,"0")}`;
-    const r=await client.query(`INSERT INTO call_logs(call_id,employee_id,paccs_id,assignment_id,call_date,call_time,reason,remarks,call_status,complaint_status,latitude,longitude) VALUES($1,$2,$3,NULL,CURRENT_DATE,CURRENT_TIMESTAMP,$4,$5,$6,'Open',$7,$8) RETURNING *`,[callId,req.user.id,paccs_id,reason,remarks||"",call_status||"Open",currentLocation.last_latitude,currentLocation.last_longitude]);
+    const r=await client.query(`INSERT INTO call_logs(call_id,employee_id,paccs_id,assignment_id,call_date,call_time,reason,remarks,call_status,complaint_status,latitude,longitude) VALUES($1,$2,$3,NULL,CURRENT_DATE,CURRENT_TIMESTAMP,$4,$5,$6,'Open',$7,$8) RETURNING *`,[callId,req.user.id,paccs_id,reason,remarks||"",call_status||"Open",callLatitude,callLongitude]);
     await client.query(`INSERT INTO attendance_daily(employee_id,work_date,first_call_at,day_status) VALUES($1,CURRENT_DATE,CURRENT_TIMESTAMP,$2) ON CONFLICT(employee_id,work_date) DO UPDATE SET day_status=CASE WHEN attendance_daily.day_status='Half Day' THEN 'Half Day' ELSE EXCLUDED.day_status END`,[req.user.id,dayStatus]);
     await client.query("COMMIT");transactionOpen=false;
     res.json({success:true,message:"Call saved successfully",call_id:callId,day_status:dayStatus,data:r.rows[0],daily_call_count:Number(daily.rows[0].count)+1,daily_call_limit:2});
@@ -527,7 +526,7 @@ app.patch("/api/employee/calls/:id/close", authenticateToken, requireEmployee, a
 
 /* Reports: admin sees all; employee sees their own calls only */
 app.get("/api/admin/call-reports",authenticateToken,requireAdmin,async(req,res)=>{
-  const {from_date,to_date,employee_id,paccs_id}=req.query;const where=[],vals=[];let n=1;
+  const {from_date,to_date,employee_id,paccs_id}=req.query;const where=[`LOWER(COALESCE(NULLIF(TRIM(cl.call_status),''),NULLIF(TRIM(cl.complaint_status),''),'open')) NOT IN ('closed','completed')`],vals=[];let n=1;
   if(from_date){where.push(`cl.call_date >= $${n++}`);vals.push(from_date)}
   if(to_date){where.push(`cl.call_date <= $${n++}`);vals.push(to_date)}
   if(employee_id){where.push(`cl.employee_id = $${n++}`);vals.push(employee_id)}
@@ -579,7 +578,7 @@ app.get("/api/employee/calls/open", authenticateToken, requireEmployee, async (r
 });
 
 app.get("/api/employee/reports",authenticateToken,requireEmployee,async(req,res)=>{
-  const {from_date,to_date,paccs_id}=req.query;const where=["cl.employee_id=$1"],vals=[req.user.id];let n=2;
+  const {from_date,to_date,paccs_id}=req.query;const where=["cl.employee_id=$1",`LOWER(COALESCE(NULLIF(TRIM(cl.call_status),''),NULLIF(TRIM(cl.complaint_status),''),'open')) NOT IN ('closed','completed')`],vals=[req.user.id];let n=2;
   if(from_date){where.push(`cl.call_date >= $${n++}`);vals.push(from_date)}
   if(to_date){where.push(`cl.call_date <= $${n++}`);vals.push(to_date)}
   if(paccs_id){where.push(`cl.paccs_id = $${n++}`);vals.push(paccs_id)}
@@ -592,7 +591,27 @@ app.get("/api/employee/reports",authenticateToken,requireEmployee,async(req,res)
 /* Live employee status / location history */
 app.get("/api/admin/live-employees",authenticateToken,requireAdmin,async(req,res)=>{
   try {
-    const r=await query(`SELECT e.id,e.employee_code,e.employee_name,e.mobile,e.designation,s.id AS session_id,s.login_at,s.last_seen_at,s.last_latitude,s.last_longitude,s.last_location_at,CASE WHEN s.active=TRUE AND s.last_seen_at>=NOW()-INTERVAL '2 minutes' THEN TRUE ELSE FALSE END AS online FROM employees e LEFT JOIN LATERAL(SELECT * FROM employee_sessions es WHERE es.employee_id=e.id ORDER BY es.login_at DESC LIMIT 1)s ON TRUE WHERE e.active=TRUE ORDER BY e.employee_code`);
+    const r=await query(`
+      SELECT e.id,e.employee_code,e.employee_name,e.mobile,e.designation,
+        s.id AS session_id,s.login_at,s.last_seen_at,
+        COALESCE(loc.latitude,s.last_latitude) AS last_latitude,
+        COALESCE(loc.longitude,s.last_longitude) AS last_longitude,
+        COALESCE(loc.recorded_at,s.last_location_at) AS last_location_at,
+        CASE WHEN s.active=TRUE AND s.last_seen_at>=NOW()-INTERVAL '2 minutes' THEN TRUE ELSE FALSE END AS online
+      FROM employees e
+      LEFT JOIN LATERAL(
+        SELECT * FROM employee_sessions es
+        WHERE es.employee_id=e.id
+        ORDER BY es.login_at DESC LIMIT 1
+      )s ON TRUE
+      LEFT JOIN LATERAL(
+        SELECT latitude,longitude,recorded_at FROM employee_location_logs ell
+        WHERE ell.employee_id=e.id
+        ORDER BY ell.recorded_at DESC LIMIT 1
+      )loc ON TRUE
+      WHERE e.active=TRUE
+      ORDER BY e.employee_code
+    `);
     res.json({success:true,data:r.rows});
   } catch(e) { console.error(e); res.status(500).json({success:false,message:"Failed to load employee locations"}); }
 });
@@ -992,11 +1011,20 @@ app.patch("/api/employee/cheque-pending/:id/collect", authenticateToken, require
 });
 
 app.get("/api/employee/cheque-pending",authenticateToken,requireEmployee,async(req,res)=>{
-  const {status,paccs_id}=req.query;const where=[`cp.paccs_id IN (SELECT paccs_id FROM employee_paccs_assignments WHERE employee_id=$1)`],vals=[req.user.id];let n=2;
-  if(paccs_id){where.push(`cp.paccs_id=$${n++}`);vals.push(paccs_id)}
+  const {status,paccs_id}=req.query;
+  if(!paccs_id) return res.json({success:true,data:[],count:0,requires_paccs_selection:true});
+  const where=["cp.paccs_id=$2",`cp.paccs_id IN (SELECT paccs_id FROM employee_paccs_assignments WHERE employee_id=$1)`],vals=[req.user.id,paccs_id];let n=3;
   if(status){where.push(`cp.status=$${n++}`);vals.push(status)}
   try {const r=await query(`SELECT cp.id,cp.paccs_id,p.paccs_code,p.paccs_name,cp.customer_name,cp.customer_mobile,cp.cheque_number,cp.cheque_date,cp.amount,cp.collected_amount,cp.collection_date,cp.remarks,cp.status,cp.created_at FROM cheque_pending cp JOIN paccs p ON p.id=cp.paccs_id WHERE ${where.join(' AND ')} ORDER BY CASE WHEN cp.status='Pending' THEN 0 ELSE 1 END,cp.cheque_date ASC NULLS LAST,cp.created_at DESC`,vals);res.json({success:true,data:r.rows,count:r.rows.length});}
   catch(e){console.error(e);res.status(500).json({success:false,message:"Failed to load cheque pending list",error:e.message})}
+});
+
+/* Today's calls for the admin dashboard (includes all statuses; Call Reports remain open-only) */
+app.get("/api/admin/today-calls",authenticateToken,requireAdmin,async(req,res)=>{
+  try {
+    const r=await query(`SELECT cl.id,cl.call_id,cl.call_date,cl.call_time,e.employee_code,e.employee_name,p.paccs_code,p.paccs_name,cl.reason,cl.remarks,cl.call_status,cl.complaint_status FROM call_logs cl JOIN employees e ON e.id=cl.employee_id JOIN paccs p ON p.id=cl.paccs_id WHERE cl.call_date=CURRENT_DATE ORDER BY cl.call_time DESC`);
+    res.json({success:true,data:r.rows,count:r.rows.length});
+  } catch(e) { console.error("Today's dashboard calls error:",e); res.status(500).json({success:false,message:"Failed to load today's calls"}); }
 });
 
 /* Dashboard */
