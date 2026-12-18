@@ -288,37 +288,37 @@ body[data-role="admin"] .dashboard-grid .kpi{border-top:3px solid #0c907d}body[d
     </div>
   </header>
   <nav id="employeeTopNav" class="employee-top-nav" aria-label="Employee navigation">
-    <button class="menu-btn active" data-page="empHomePage" onclick="showPage('empHomePage','My Dashboard')"><span class="menu-icon">⌂</span>Dashboard</button>
-    <button class="menu-btn" data-page="empCallPage" onclick="showPage('empCallPage','New PACCS Call')"><span class="menu-icon">☎</span>New Call</button>
-    <button class="menu-btn" data-page="empPaccsPage" onclick="showPage('empPaccsPage','Cheque Collection');loadEmployeeCheques()"><span class="menu-icon">✓</span>Cheque Collection</button>
-    <button class="menu-btn" data-page="empTodayPage" onclick="showPage('empTodayPage','Today Calls')"><span class="menu-icon">▤</span>Today Calls</button>
-    <button class="menu-btn" data-page="empReportsPage" onclick="showPage('empReportsPage','My Reports');loadEmployeeReports()"><span class="menu-icon">▤</span>My Reports</button>
-    <button class="menu-btn" data-page="empProfilePage" onclick="showPage('empProfilePage','My Profile');loadEmployeeProfile()"><span class="menu-icon">◉</span>My Profile</button>
-    <button class="menu-btn" data-page="empSalaryPage" onclick="showPage('empSalaryPage','My Salary Slips');loadEmployeeSalary()"><span class="menu-icon">₹</span>Salary Slips</button>
+    <button type="button" class="menu-btn active" data-page="empHomePage" onclick="showPage('empHomePage','My Dashboard')"><span class="menu-icon">⌂</span>Dashboard</button>
+    <button type="button" class="menu-btn" data-page="empCallPage" onclick="showPage('empCallPage','New PACCS Call')"><span class="menu-icon">☎</span>New Call</button>
+    <button type="button" class="menu-btn" data-page="empPaccsPage" onclick="showPage('empPaccsPage','Cheque Collection');loadEmployeeCheques()"><span class="menu-icon">✓</span>Cheque Collection</button>
+    <button type="button" class="menu-btn" data-page="empTodayPage" onclick="showPage('empTodayPage','Today Calls')"><span class="menu-icon">▤</span>Today Calls</button>
+    <button type="button" class="menu-btn" data-page="empReportsPage" onclick="showPage('empReportsPage','My Reports');loadEmployeeReports()"><span class="menu-icon">▤</span>My Reports</button>
+    <button type="button" class="menu-btn" data-page="empProfilePage" onclick="showPage('empProfilePage','My Profile');loadEmployeeProfile()"><span class="menu-icon">◉</span>My Profile</button>
+    <button type="button" class="menu-btn" data-page="empSalaryPage" onclick="showPage('empSalaryPage','My Salary Slips');loadEmployeeSalary()"><span class="menu-icon">₹</span>Salary Slips</button>
   </nav>
   <div class="app-shell">
     <aside id="sidebar" class="sidebar">
       <div class="side-brand"><div class="title">Call Tracker</div><div class="sub">PACCS Field Call Management</div></div>
       <div id="adminMenu" class="menu">
         <div class="menu-title">Main Menu</div>
-        <button class="menu-btn active" data-page="dashboardPage" onclick="showPage('dashboardPage','Dashboard')"><span class="menu-icon">⌂</span>Dashboard</button>
-        <button class="menu-btn" data-page="paccsPage" onclick="showPage('paccsPage','PACCS Master')"><span class="menu-icon">▣</span>PACCS</button>
-        <button class="menu-btn" data-page="employeesPage" onclick="showPage('employeesPage','Employees')"><span class="menu-icon">👤</span>Employees</button>
-        <button class="menu-btn" data-page="assignmentsPage" onclick="showPage('assignmentsPage','Permanent Assignments')"><span class="menu-icon">⇄</span>Assignments</button>
-        <button class="menu-btn" data-page="locationsPage" onclick="showPage('locationsPage','Live Employee Location')"><span class="menu-icon">⌖</span>Live Location</button>
-        <button class="menu-btn" data-page="sessionsPage" onclick="showPage('sessionsPage','Active Sessions');loadActiveSessions()"><span class="menu-icon">◷</span>Active Sessions</button>
-        <button class="menu-btn" data-page="reportsPage" onclick="showPage('reportsPage','Call Reports')"><span class="menu-icon">▤</span>Call Reports</button>
-        <button class="menu-btn" data-page="chequePage" onclick="showPage('chequePage','Cheque Pending');loadAdminCheques()"><span class="menu-icon">✓</span>Cheque Pending</button>
-        <button class="menu-btn" data-page="salaryPage" onclick="showPage('salaryPage','Salary')"><span class="menu-icon">₹</span>Salary</button>
+        <button type="button" class="menu-btn active" data-page="dashboardPage" onclick="showPage('dashboardPage','Dashboard')"><span class="menu-icon">⌂</span>Dashboard</button>
+        <button type="button" class="menu-btn" data-page="paccsPage" onclick="showPage('paccsPage','PACCS Master')"><span class="menu-icon">▣</span>PACCS</button>
+        <button type="button" class="menu-btn" data-page="employeesPage" onclick="showPage('employeesPage','Employees')"><span class="menu-icon">👤</span>Employees</button>
+        <button type="button" class="menu-btn" data-page="assignmentsPage" onclick="showPage('assignmentsPage','Permanent Assignments')"><span class="menu-icon">⇄</span>Assignments</button>
+        <button type="button" class="menu-btn" data-page="locationsPage" onclick="showPage('locationsPage','Live Employee Location')"><span class="menu-icon">⌖</span>Live Location</button>
+        <button type="button" class="menu-btn" data-page="sessionsPage" onclick="showPage('sessionsPage','Active Sessions');loadActiveSessions()"><span class="menu-icon">◷</span>Active Sessions</button>
+        <button type="button" class="menu-btn" data-page="reportsPage" onclick="showPage('reportsPage','Call Reports')"><span class="menu-icon">▤</span>Call Reports</button>
+        <button type="button" class="menu-btn" data-page="chequePage" onclick="showPage('chequePage','Cheque Pending');loadAdminCheques()"><span class="menu-icon">✓</span>Cheque Pending</button>
+        <button type="button" class="menu-btn" data-page="salaryPage" onclick="showPage('salaryPage','Salary')"><span class="menu-icon">₹</span>Salary</button>
       </div>
       <div id="employeeMenu" class="menu hidden">
         <div class="menu-title">Employee Menu</div>
-        <button class="menu-btn active" data-page="empHomePage" onclick="showPage('empHomePage','My Dashboard')"><span class="menu-icon">⌂</span>Dashboard</button>
-        <button class="menu-btn" data-page="empCallPage" onclick="showPage('empCallPage','New PACCS Call')"><span class="menu-icon">☎</span>New Call</button>
-        <button class="menu-btn" data-page="empPaccsPage" onclick="showPage('empPaccsPage','Cheque Collection');loadEmployeeCheques()"><span class="menu-icon">✓</span>Cheque Collection</button>
-        <button class="menu-btn" data-page="empTodayPage" onclick="showPage('empTodayPage','Today Calls')"><span class="menu-icon">▤</span>Today Calls</button>
-        <button class="menu-btn" data-page="empReportsPage" onclick="showPage('empReportsPage','My Reports');loadEmployeeReports()"><span class="menu-icon">▤</span>My Reports</button>
-        <button class="menu-btn" data-page="empProfilePage" onclick="showPage('empProfilePage','My Profile');loadEmployeeProfile()"><span class="menu-icon">◉</span>My Profile</button>
+        <button type="button" class="menu-btn active" data-page="empHomePage" onclick="showPage('empHomePage','My Dashboard')"><span class="menu-icon">⌂</span>Dashboard</button>
+        <button type="button" class="menu-btn" data-page="empCallPage" onclick="showPage('empCallPage','New PACCS Call')"><span class="menu-icon">☎</span>New Call</button>
+        <button type="button" class="menu-btn" data-page="empPaccsPage" onclick="showPage('empPaccsPage','Cheque Collection');loadEmployeeCheques()"><span class="menu-icon">✓</span>Cheque Collection</button>
+        <button type="button" class="menu-btn" data-page="empTodayPage" onclick="showPage('empTodayPage','Today Calls')"><span class="menu-icon">▤</span>Today Calls</button>
+        <button type="button" class="menu-btn" data-page="empReportsPage" onclick="showPage('empReportsPage','My Reports');loadEmployeeReports()"><span class="menu-icon">▤</span>My Reports</button>
+        <button type="button" class="menu-btn" data-page="empProfilePage" onclick="showPage('empProfilePage','My Profile');loadEmployeeProfile()"><span class="menu-icon">◉</span>My Profile</button>
       </div>
       <div class="side-footer"><button class="logout-side" onclick="logout()">Logout</button></div>
     </aside>
@@ -482,7 +482,11 @@ body[data-role="admin"] .dashboard-grid .kpi{border-top:3px solid #0c907d}body[d
                 <div class="field"><label>Remarks</label><textarea id="chequeRemarks"></textarea></div>
                 <div><button class="btn btn-accent" onclick="saveChequePending()">Save Cheque Pending</button></div>
               </div>
-              <div class="toolbar"><div class="field"><label>Status</label><select id="adminChequeStatus"><option value="Pending">Pending</option><option value="Collected">Collected</option></select></div><button class="btn btn-primary" onclick="loadAdminCheques()">Load</button></div>
+              <div class="toolbar">
+                <div class="field"><label>Filter PACCS</label><select id="adminChequePaccsFilter" onchange="loadAdminCheques()"><option value="">Select PACCS to view pending entries</option></select></div>
+                <div class="field"><label>Status</label><select id="adminChequeStatus" onchange="loadAdminCheques()"><option value="Pending">Pending</option><option value="Collected">Collected</option></select></div>
+                <button class="btn btn-primary" type="button" onclick="loadAdminCheques()">Load</button>
+              </div>
               <div class="table-wrap"><table><thead><tr><th>PACCS ID / Name</th><th>Customer</th><th>Cheque No.</th><th>Cheque Date</th><th>Amount</th><th>Collection Date</th><th>Status</th><th>Remarks</th><th>Action</th></tr></thead><tbody id="adminChequeTable"></tbody></table></div>
             </div>
           </section>
@@ -530,7 +534,12 @@ body[data-role="admin"] .dashboard-grid .kpi{border-top:3px solid #0c907d}body[d
           </section>
 
           <section id="empPaccsPage" class="page">
-            <div class="card"><div class="section-head"><h2>Cheque Collection — Pending PACCS</h2><button class="btn btn-light" onclick="loadEmployeeCheques()">Refresh</button></div><div class="notice">Pending items are shown by PACCS ID and name. Use Collect to enter cheque details and collection date.</div><div class="table-wrap"><table><thead><tr><th>PACCS ID</th><th>PACCS Name</th><th>Status</th><th>Action</th></tr></thead><tbody id="empChequeTable"></tbody></table></div></div>
+            <div class="card">
+              <div class="section-head"><h2>Cheque Collection — Pending PACCS</h2><button class="btn btn-light" onclick="loadEmployeeCheques()">Refresh</button></div>
+              <div class="field" style="max-width:460px"><label for="empChequePaccsFilter">Select PACCS</label><select id="empChequePaccsFilter" onchange="loadEmployeeCheques()"><option value="">Select PACCS to view pending cheques</option></select></div>
+              <div class="notice">Select one assigned PACCS to view only its pending cheque entries. Use Collect to enter cheque details and collection date.</div>
+              <div class="table-wrap"><table><thead><tr><th>PACCS ID</th><th>PACCS Name</th><th>Status</th><th>Action</th></tr></thead><tbody id="empChequeTable"><tr><td colspan="4">Please select a PACCS to view pending cheques.</td></tr></tbody></table></div>
+            </div>
           </section>
 
           <section id="empTodayPage" class="page">
@@ -587,13 +596,16 @@ body[data-role="admin"] .dashboard-grid .kpi{border-top:3px solid #0c907d}body[d
 let previousPageId = "dashboardPage";
 function goBackPage(){const active=document.querySelector(".page.active");const target=(previousPageId&&document.getElementById(previousPageId))?previousPageId:(role==="employee"?"empHomePage":"dashboardPage");if(active&&active.id!==target)showPage(target,target.includes("emp")?"My Dashboard":"Dashboard",false);else showPage(role==="employee"?"empHomePage":"dashboardPage",role==="employee"?"My Dashboard":"Dashboard",false);}
 function showPage(id,title,track=true){
+  const el=document.getElementById(id);
+  if(!el){console.error("Page not found:",id);return false;}
   const activeNow=document.querySelector(".page.active");if(track&&activeNow&&activeNow.id!==id)previousPageId=activeNow.id;
   const back=document.getElementById("pageBackButton");if(back)back.style.display=(id==="dashboardPage"||id==="empHomePage")?"none":"inline-flex";
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  const el=document.getElementById(id); if(el) el.classList.add("active");
+  el.classList.add("active");
   document.querySelectorAll(".menu-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
   const t=document.getElementById("pageTitle"); if(t)t.textContent=title;
   document.getElementById("sidebar")?.classList.remove("open");
+  return true;
 }
 function toggleSidebar(){document.getElementById("sidebar")?.classList.toggle("open");}
 </script>
@@ -855,7 +867,8 @@ function renderPaccs(){
 function fillAssignmentSelects(){
   const a=document.getElementById("assignEmployee"),p=document.getElementById("assignPaccs");
   const employees=state.employees.filter(e=>e.active===true||e.active==="true");
-  const paccs=state.paccs.filter(x=>x.active===true||x.active==="true");
+  const assignedPaccs=new Set((state.assignments||[]).map(a=>Number(a.paccs_id)));
+  const paccs=state.paccs.filter(x=>(x.active===true||x.active==="true")&&!assignedPaccs.has(Number(x.id)));
   a.innerHTML=employees.length?employees.map(e=>`<option value="${e.id}">${esc(e.employee_code)} - ${esc(e.employee_name)}</option>`).join(""):'<option value="">No active employees - add one first</option>';
   p.innerHTML=paccs.length?paccs.map(x=>`<option value="${x.id}">${esc(x.paccs_code)} - ${esc(x.paccs_name)}</option>`).join(""):'<option value="">No active PACCS records</option>';
   a.disabled=!employees.length;p.disabled=!paccs.length;
@@ -1366,9 +1379,16 @@ async function loadEmployee(){
     const limitDisplay=document.getElementById("empCallLimitDisplay");if(limitDisplay)limitDisplay.textContent=`${employeeCalls.length} / 2 calls`;
     renderEmployeeAssignedSocieties();
     requestLocation();
-    loadEmployeeCheques();
+    populateEmployeeChequePaccs();
   }catch(e){showMsg("empMsg",e.message,false)}
 }
+document.getElementById("empPaccs")?.addEventListener("change", event => {
+  const selectedId=Number(event.target.value);
+  const selected=employeeAssignments.find(a=>Number(a.paccs_id)===selectedId);
+  if(selected){
+    document.getElementById("empPaccsSearch").value=`${selected.paccs_code} - ${selected.paccs_name}`;
+  }
+});
 document.getElementById("empPaccsSearch")?.addEventListener("input", event => {
   const term=event.target.value.trim().toLowerCase();
   const select=document.getElementById("empPaccs");
@@ -1440,18 +1460,37 @@ async function requestLocation(){
 }
 
 function fillChequePaccs(){
-  const el=document.getElementById("chequePaccs");
-  if(!el)return;
-  el.innerHTML=state.paccs.filter(p=>p.active).map(p=>`<option value="${p.id}">${esc(p.paccs_code)} - ${esc(p.paccs_name)}</option>`).join("");
+  const activePaccs=state.paccs.filter(p=>p.active===true||p.active==="true");
+  const formSelect=document.getElementById("chequePaccs");
+  if(formSelect){
+    const previous=formSelect.value;
+    formSelect.innerHTML=activePaccs.map(p=>`<option value="${p.id}">${esc(p.paccs_code)} - ${esc(p.paccs_name)}</option>`).join("");
+    if(activePaccs.some(p=>String(p.id)===String(previous)))formSelect.value=previous;
+  }
+  const filter=document.getElementById("adminChequePaccsFilter");
+  if(filter){
+    const previous=filter.value;
+    filter.innerHTML='<option value="">Select PACCS to view pending entries</option>'+activePaccs.map(p=>`<option value="${p.id}">${esc(p.paccs_code)} - ${esc(p.paccs_name)}</option>`).join("");
+    if(activePaccs.some(p=>String(p.id)===String(previous)))filter.value=previous;
+  }
 }
 async function generateQuarterlyCheques(){if(!confirm("Create four quarterly pending records of ₹8,496 each for every active PACCS for the current financial year?"))return;try{const d=await api("/api/admin/cheque-pending/generate-quarterly",{method:"POST",body:JSON.stringify({})});alert(d.message||"Quarterly pending records generated");await loadAdminCheques();await loadAdmin()}catch(e){alert(e.message)}}
 async function loadAdminCheques(showErrors=true){
+  const selectedPaccs=document.getElementById("adminChequePaccsFilter")?.value||"";
+  const table=document.getElementById("adminChequeTable");
+  const count=document.getElementById("adminChequeCount");
+  const status=document.getElementById("adminChequeStatus")?.value||"Pending";
+  if(!selectedPaccs){
+    state.adminCheques=[];
+    if(count)count.textContent="0 "+(status==="Collected"?"Collected":"Pending");
+    if(table)table.innerHTML='<tr><td colspan="9">Please select a PACCS to view its cheque entries.</td></tr>';
+    return;
+  }
   try{
-    const status=document.getElementById("adminChequeStatus")?.value||"Pending";
-    const q=new URLSearchParams();if(status)q.set("status",status);
+    const q=new URLSearchParams();if(status)q.set("status",status);q.set("paccs_id",selectedPaccs);
     const data=await api("/api/admin/cheque-pending?"+q.toString());state.adminCheques=data.data||[];
-    document.getElementById("adminChequeCount").textContent=state.adminCheques.length+(status==="Collected"?" Collected":" Pending");
-    document.getElementById("adminChequeTable").innerHTML=state.adminCheques.map(c=>`<tr class="status-row-${String(c.status||"").toLowerCase()}"><td>${esc(c.paccs_code)}<br><strong>${esc(c.paccs_name)}</strong></td><td><b>${esc(c.customer_name)}</b><br>${esc(c.customer_mobile||"")}</td><td>${esc(c.cheque_number||"")}</td><td>${formatDate(c.cheque_date)}</td><td>₹${Number(c.status==="Collected"?(c.collected_amount??c.amount):(c.amount||0)).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td>${formatDate(c.collection_date)}</td><td><span class="status ${c.status==="Pending"?"cheque-pending":c.status==="Collected"?"cheque-collected":"cheque-cancelled"}">${esc(c.status)}</span></td><td>${esc(c.remarks||"")}</td><td><div class="row-actions">${c.status==="Pending"?`<button class="btn btn-accent" onclick="openEditModal('adminCollectCheque',${c.id})">Collect</button>`:""}<button class="btn btn-light" onclick="openEditModal('cheque',${c.id})">Edit</button><button class="btn btn-danger" onclick="deleteCheque(${c.id})">Remove</button></div></td></tr>`).join("")||'<tr><td colspan="9">No cheque records found.</td></tr>';
+    if(count)count.textContent=state.adminCheques.length+(status==="Collected"?" Collected":" Pending");
+    if(table)table.innerHTML=state.adminCheques.map(c=>`<tr class="status-row-${String(c.status||"").toLowerCase()}"><td>${esc(c.paccs_code)}<br><strong>${esc(c.paccs_name)}</strong></td><td><b>${esc(c.customer_name)}</b><br>${esc(c.customer_mobile||"")}</td><td>${esc(c.cheque_number||"")}</td><td>${formatDate(c.cheque_date)}</td><td>₹${Number(c.status==="Collected"?(c.collected_amount??c.amount):(c.amount||0)).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td>${formatDate(c.collection_date)}</td><td><span class="status ${c.status==="Pending"?"cheque-pending":c.status==="Collected"?"cheque-collected":"cheque-cancelled"}">${esc(c.status)}</span></td><td>${esc(c.remarks||"")}</td><td><div class="row-actions">${c.status==="Pending"?`<button class="btn btn-accent" onclick="openEditModal('adminCollectCheque',${c.id})">Collect</button>`:""}<button class="btn btn-light" onclick="openEditModal('cheque',${c.id})">Edit</button><button class="btn btn-danger" onclick="deleteCheque(${c.id})">Remove</button></div></td></tr>`).join("")||'<tr><td colspan="9">No cheque records found for this PACCS.</td></tr>';
   }catch(e){if(showErrors)alert(e.message)}
 }
 async function saveChequePending(){
@@ -1465,11 +1504,32 @@ async function saveChequePending(){
 }
 async function updateChequeStatus(id,status){if(status==="Collected")return openEditModal("adminCollectCheque",id);if(!confirm("Change status to "+status+"?"))return;try{const d=await api("/api/admin/cheque-pending/"+id,{method:"PATCH",body:JSON.stringify({status})});alert(d.message);await loadAdminCheques();await loadAdmin()}catch(e){alert(e.message)}}
 async function deleteCheque(id){if(!confirm("Delete this cheque record?"))return;try{const d=await api("/api/admin/cheque-pending/"+id,{method:"DELETE"});alert(d.message);await loadAdminCheques();await loadAdmin()}catch(e){alert(e.message)}}
+function populateEmployeeChequePaccs(){
+  const select=document.getElementById("empChequePaccsFilter");
+  if(!select)return;
+  const previous=select.value;
+  select.innerHTML='<option value="">Select PACCS to view pending cheques</option>'+
+    employeeAssignments.map(a=>`<option value="${Number(a.paccs_id)}">${esc(a.paccs_code)} - ${esc(a.paccs_name)}</option>`).join("");
+  if(employeeAssignments.some(a=>String(a.paccs_id)===String(previous)))select.value=previous;
+  const body=document.getElementById("empChequeTable");
+  if(!select.value&&body)body.innerHTML='<tr><td colspan="4">Please select a PACCS to view pending cheques.</td></tr>';
+  const count=document.getElementById("empPendingChequeCount");if(count)count.textContent="0";
+}
 async function loadEmployeeCheques(){
+  const select=document.getElementById("empChequePaccsFilter");
+  const paccsId=select?.value||"";
+  const body=document.getElementById("empChequeTable");
+  const count=document.getElementById("empPendingChequeCount");
+  if(!paccsId){
+    employeeCheques=[];
+    if(count)count.textContent="0";
+    if(body)body.innerHTML='<tr><td colspan="4">Please select a PACCS to view pending cheques.</td></tr>';
+    return;
+  }
   try{
-    const d=await api("/api/employee/cheque-pending?status=Pending");employeeCheques=d.data||[];
-    document.getElementById("empPendingChequeCount").textContent=employeeCheques.length;
-    document.getElementById("empChequeTable").innerHTML=employeeCheques.map(c=>`<tr class="status-row-pending"><td>${esc(c.paccs_code)}</td><td>${esc(c.paccs_name)}</td><td><span class="status cheque-pending">Pending</span></td><td><button class="btn btn-accent" onclick="openEditModal('collectCheque',${Number(c.id)})">Collect</button></td></tr>`).join("")||'<tr><td colspan="4">No pending entries are available. Admin must add cheque pending records under Admin → Cheque Pending.</td></tr>';
+    const d=await api("/api/employee/cheque-pending?status=Pending&paccs_id="+encodeURIComponent(paccsId));employeeCheques=d.data||[];
+    if(count)count.textContent=employeeCheques.length;
+    if(body)body.innerHTML=employeeCheques.map(c=>`<tr class="status-row-pending"><td>${esc(c.paccs_code)}</td><td>${esc(c.paccs_name)}</td><td><span class="status cheque-pending">Pending</span></td><td><button class="btn btn-accent" onclick="openEditModal('collectCheque',${Number(c.id)})">Collect</button></td></tr>`).join("")||'<tr><td colspan="4">No pending cheque entries for this PACCS.</td></tr>';
   }catch(e){showMsg("empMsg",e.message,false)}
 }
 async function loadEmployeeProfile(){try{const d=await api("/api/employee/me"),e=d.employee;currentUser=e;const cardFields={idCardName:e.employee_name,idCardDesignation:e.designation||"Employee",idCardDesignationDetail:e.designation||"Employee",idCardCode:e.employee_code,idCardAddress:e.address||e.employee_address,idCardMobile:e.mobile,idCardAadhaar:e.aadhaar_number,idCardBloodGroup:e.blood_group,idCardJoining:formatDate(e.date_of_joining),idCardEmail:e.email,idCardEmailVerified:e.email_verified_at?"Verified":"Not verified",idCardStatus:e.active?"Active":"Inactive"};for(const [id,value] of Object.entries(cardFields)){const el=document.getElementById(id);if(el)el.textContent=(value===null||value===undefined||value==="")?"—":value}const emailInput=document.getElementById("employeeVerifyEmail");if(emailInput&&!emailInput.value.trim()&&e.email)emailInput.value=e.email;const otpInput=document.getElementById("employeeVerifyOtp");if(otpInput&&e.email_verified_at)otpInput.value="";}catch(e){alert(e.message)}}
